@@ -7,19 +7,21 @@
 
 // ─────────────────────────── formato ───────────────────────────
 const NF = {};
-const nf = d => (NF[d] ||= new Intl.NumberFormat("es-ES", {minimumFractionDigits:d, maximumFractionDigits:d}));
+const nf = d => (NF[d] ||= new Intl.NumberFormat("es-ES", {minimumFractionDigits:d, maximumFractionDigits:d, useGrouping:"always"}));
 // Un -0,0 % de redondeo queda feo. Los cuatro formateadores pasan por aquí.
 const _z = (v, d) => Math.abs(v) < Math.pow(10, -d) / 2 ? 0 : v;
 const vale = v => v != null && isFinite(v);
 
 const num  = (v, d=2) => vale(v) ? nf(d).format(_z(v, d))            : "—";
 const eur  = (v, d=1) => vale(v) ? nf(d).format(_z(v, d)) + " €" : "—";
+// Un + delante de lo positivo (las cifras ya formateadas).
+const conSigno = t => /^[0-9]/.test(t) && !/^0(,0*)?( |$)/.test(t) ? "+" + t : t;
 const pct  = (v, d=1) => vale(v) ? nf(d).format(_z(v*100, d)) + " %"  : "—";
 const pctp = (v, d=1) => vale(v) ? nf(d).format(_z(v, d)) + " %"      : "—";
 
 /* conf() marca los importes de la cartera; eurT() los formatea en los gráficos. */
 const conf = html => '<span class="conf">' + html + '</span>';
-const eurT = (campo, d=1, signo=false) => "%{" + campo + (signo ? ":+,." : ":,.") + d + "f} €";
+const eurT = (campo, d=0, signo=false) => "%{" + campo + (signo ? ":+,." : ":,.") + d + "f} €";
 const fecha = s => s ? s.split("-").reverse().join("/") : "—";
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -1097,14 +1099,17 @@ function renderCartera(){
     labels:["Cartera", ...P.map(p=>p.nombre_fondo)],
     parents:["", ...P.map(()=>"Cartera")],
     values:[total, ...P.map(p=>p["Posición"])],
-    customdata:[[0,0,0,""], ...P.map(p=>[p["Posición"], p["Var"], p["% Var"], p.isin])],
+    // La ganancia va ya escrita: Plotly no aplicaba el formato con signo (+) y
+    // salían todos los decimales ("2828.4237856 € (80.81202990624807%)").
+    customdata:[[0,"","",""], ...P.map(p=>[p["Posición"], conSigno(eur(p["Var"], 0)),
+      conSigno(num(p["% Var"], 1)) + " %", p.isin])],
     marker:{
       colors:[0, ...P.map(p=>p["% Var"] || 0)],
       colorscale:[[0,"#8b0000"],[.25,"#ff4d4d"],[.5,varCSS("--gris")],[.75,"#66cc66"],[1,"#006400"]],
       cmid:0, line:{width:1.5,color:varCSS("--papel")}
     },
-    texttemplate:"<b>%{label}</b><br>" + eurT("customdata[0]") + "<br>" + eurT("customdata[1]", 1, true) + " (%{customdata[2]:+.1f}%)<br>%{percentParent:.1%}",
-    hovertemplate:"<b>%{label}</b><br>Posición: " + eurT("customdata[0]") + "<br>Variación: " + eurT("customdata[1]", 1, true) + " (%{customdata[2]:+.1f}%)<br>Peso: %{percentParent:.1%}<extra></extra>",
+    texttemplate:"<b>%{label}</b><br>" + eurT("customdata[0]") + "<br>" + "%{customdata[1]} (%{customdata[2]})<br>%{percentParent:.1%}",
+    hovertemplate:"<b>%{label}</b><br>Posición: " + eurT("customdata[0]") + "<br>Variación: " + "%{customdata[1]} (%{customdata[2]})<br>Peso: %{percentParent:.1%}<extra></extra>",
     textfont:{size: movil()?9:12}
   }], L2);
   // Pulsar un fondo abre su ficha. Devolver false evita que Plotly amplíe la
