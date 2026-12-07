@@ -104,8 +104,11 @@ def cargar(base: str | Path = ".") -> dict:
     df_final = leer_precios(datos)
     last_date_nav = np.array([df_final.attrs["actualizado"]])
     # Acciones, ETF o cripto en dólares (u otra moneda): a euros, antes de nada.
+    # Lo que se descarga de Yahoo (columna `yahoo`) ya llega en euros: no se convierte dos veces.
     if "moneda" in catalogo.columns:
-        df_final = a_euros(df_final, dict(zip(catalogo["isin"], catalogo["moneda"])))
+        de_yahoo = catalogo["yahoo"].notna() & catalogo["yahoo"].astype(str).str.strip().ne("")             if "yahoo" in catalogo.columns else pd.Series(False, index=catalogo.index)
+        sin_yahoo = catalogo[~de_yahoo]
+        df_final = a_euros(df_final, dict(zip(sin_yahoo["isin"], sin_yahoo["moneda"])))
     if LIQUIDEZ not in df_final.columns:
         df_final[LIQUIDEZ] = 1.0
 

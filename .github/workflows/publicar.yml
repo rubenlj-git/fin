@@ -1,13 +1,17 @@
-# Genera la web y la publica en GitHub Pages.
+# Descarga los precios, genera la web y la publica en GitHub Pages.
 #
-# La web no lleva ninguna cartera (cada usuario sube la suya en el navegador),
-# así que no hace falta contraseña. Antes de activarlo:
-#   Settings > Pages > Source: "GitHub Actions".
+# Antes de activarlo (ver LEEME.md, "Publicar en GitHub Pages"):
+#   1. Settings > Pages > Source: "GitHub Actions".
+#   2. Si el catálogo (datos/fondos.csv) tiene fondos de Finect (columna
+#      `links`): Settings > Secrets and variables > Actions, crea los secrets
+#      FINECT_API_KEY y FINECT_COOKIE. La cookie caduca: cuando la descarga
+#      empiece a fallar con 401/403, renuévala.
+#
+# Si la descarga falla, la web se publica igual con los precios anteriores y la
+# ejecución queda marcada con un aviso. Los precios nuevos se guardan en el
+# repositorio (datos/NAV.json): así el histórico no depende de cada descarga.
 #
 # Se ejecuta al subir cambios, a mano (pestaña Actions) y cada día laborable.
-# La ejecución diaria sólo tiene sentido cuando haya un paso que actualice los
-# precios (herramientas/actualizar_precios.py); mientras no exista, regenera el
-# la web con los precios que haya en el repositorio.
 
 name: Publicar la web
 
@@ -19,13 +23,13 @@ on:
     - cron: "30 20 * * 1-5"      # 20:30 UTC, cuando ya han salido los valores liquidativos del día
 
 permissions:
-  contents: read
+  contents: write                # para guardar datos/NAV.json actualizado
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false      # no cortar a medias una descarga ni un commit de precios
 
 jobs:
   publicar:
@@ -45,16 +49,32 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Actualizar precios
-        if: hashFiles('herramientas/actualizar_precios.py') != ''
+        id: precios
+        continue-on-error: true
+        env:
+          FINECT_API_KEY: ${{ secrets.FINECT_API_KEY }}
+          FINECT_COOKIE: ${{ secrets.FINECT_COOKIE }}
         run: python herramientas/actualizar_precios.py
 
-      - name: Generar la web
-        run: python informe.py -s publicar
+      - name: Avisar si la descarga ha fallado
+        if: steps.precios.outcome == 'failure'
+        run: echo "::warning title=Precios sin actualizar::La descarga ha fallado (mira el paso 'Actualizar precios'). Se publica con los precios anteriores."
 
-      - name: Preparar la web
+      - name: Guardar los precios en el repositorio
         run: |
-          mv publicar/Investia.html publicar/index.html
-          touch publicar/.nojekyll
+          # Uno a uno: si codes.json no existe aún, un solo `git add` con los dos no añadiría ninguno.
+          for f in datos/NAV.json datos/codes.json; do [ -f "$f" ] && git add "$f"; done
+          if git diff --cached --quiet; then
+            echo "Sin precios nuevos que guardar."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Precios del $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Generar la web
+        run: python informe.py -w publicar
 
       - uses: actions/upload-pages-artifact@v3
         with:

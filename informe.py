@@ -1,54 +1,68 @@
-"""Genera el informe HTML de Investia.
+"""Genera la web: el catálogo, sus precios y la interfaz.
 
-Un único fichero autónomo: lleva dentro Plotly, los datos y la interfaz. Se abre
-sin servidor, sin Python y sin conexión — también desde el móvil.
+Lleva dentro Plotly, los datos y la aplicación. Se abre sin servidor, sin Python
+y sin conexión — también desde el móvil. No lleva la cartera de nadie: cada
+usuario sube la suya con el botón "Subir cartera" y se calcula en su navegador,
+sin salir de él.
 
-    python programa/informe.py                       -> Investia.html en la raíz del proyecto
-    python programa/informe.py -s "D:/Drive/Investia" -> lo deja además en esa carpeta
+    python informe.py                        -> Investia.html en esta carpeta
+    python informe.py -s "D:/Drive/Informes" -> lo deja además en esa carpeta
+    python informe.py -w publicar            -> versión para publicar: index.html,
+                                                datos.js y plotly.min.js en publicar/
 
-Las cifras confidenciales salen cifradas con la contraseña de la variable de
-entorno INVESTIA_PASSWORD (o la que se teclee, si se ejecuta a mano).
+La versión para publicar separa Plotly y los datos del HTML: el navegador los
+guarda en caché y el servidor (GitHub Pages) los manda comprimidos, así que con
+un catálogo grande la web pesa varias veces menos.
+
+Los datos se leen de la carpeta datos/: el LEEME.md explica cada fichero.
 """
 
 import argparse
-import getpass
 import json
-import os
 import shutil
 import sys
 from datetime import datetime
+from html import escape
 from pathlib import Path
 
-import plotly.offline
+RAIZ = Path(__file__).resolve().parent          # aquí están datos/, src/ y web/
+sys.path.insert(0, str(RAIZ / "src"))
 
-AQUI = Path(__file__).resolve().parent          # programa/
-RAIZ = AQUI.parent                              # la raíz del proyecto: datos/ y el informe
-sys.path.insert(0, str(AQUI / "src"))
+try:
+    import plotly.offline
+except ImportError:
+    sys.exit("Falta instalar las librerías. Ejecuta:  pip install -r requirements.txt")
 
 import carga  # noqa: E402
 import payload  # noqa: E402
-import proteccion  # noqa: E402
 
 SALIDA = "Investia.html"
+ETIQUETA_PLOTLY = "<script>/*__PLOTLY__*/</script>"
+ETIQUETA_DATOS = "<script>const D = /*__PAYLOAD__*/;</script>"
 
 
-def pedir_clave() -> str:
-    """Antes de calcular nada: sin contraseña no se genera el informe."""
-    clave = os.environ.get("INVESTIA_PASSWORD")
-    if not clave and sys.stdin.isatty():
-        clave = getpass.getpass("Contraseña del informe: ")
-    if not clave:
-        sys.exit("\nFalta la contraseña: define INVESTIA_PASSWORD (en GitHub, como secret).")
-    # Al pegar una contraseña en un secret suele colarse un espacio o un salto de
-    # línea al final, y entonces lo que se teclea nunca coincide con lo cifrado.
-    limpia = clave.strip()
-    if limpia != clave:
-        print("AVISO · la contraseña llevaba espacios o saltos de línea al principio o al final: se han quitado.")
-    print(f"Contraseña del informe: {len(limpia)} caracteres.")
-    return limpia
+def publicar_web(plantilla: str, plotly_js: str, datos_json: str, generado: str, carpeta: Path) -> None:
+    """index.html con Plotly y los datos en ficheros aparte."""
+    carpeta = Path(carpeta)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    v = generado.replace(" ", "T").replace(":", "")            # para que el navegador no use datos viejos
+    for etiqueta in (ETIQUETA_PLOTLY, ETIQUETA_DATOS):
+        if etiqueta not in plantilla:
+            sys.exit(f"La plantilla ha cambiado: no encuentro {etiqueta}")
+    html = (
+        plantilla
+        .replace(ETIQUETA_PLOTLY, '<script src="plotly.min.js"></script>')
+        .replace(ETIQUETA_DATOS, f'<script src="datos.js?v={v}"></script>')
+    )
+    (carpeta / "index.html").write_text(html, encoding="utf-8")
+    (carpeta / "datos.js").write_text("const D = " + datos_json + ";", encoding="utf-8")
+    (carpeta / "plotly.min.js").write_text(plotly_js, encoding="utf-8")
+    (carpeta / ".nojekyll").touch()
+    tam = sum(f.stat().st_size for f in carpeta.iterdir() if f.is_file()) / 1024 / 1024
+    print(f"  Web para publicar en {carpeta}  ·  {tam:.1f} MB sin comprimir")
 
 
-def generar(clave: str, base: Path = RAIZ, destino: Path | None = None) -> Path:
+def generar(base: Path = RAIZ, destino: Path | None = None, web: Path | None = None) -> Path:
     t0 = datetime.now()
 
     print("Cargando datos…")
@@ -57,23 +71,18 @@ def generar(clave: str, base: Path = RAIZ, destino: Path | None = None) -> Path:
     print("Calculando (backtests, drawdowns, z-scores)…")
     P = payload.construir(d)
 
-    print("Cifrando las cifras confidenciales…")
-    proteccion.proteger(P, clave)
-
     print("Empaquetando…")
-    plantilla = (AQUI / "web" / "plantilla.html").read_text(encoding="utf-8")
-    app_js = (AQUI / "web" / "app.js").read_text(encoding="utf-8")
+    plantilla = (RAIZ / "web" / "plantilla.html").read_text(encoding="utf-8")
+    app_js = (RAIZ / "web" / "app.js").read_text(encoding="utf-8")
     plotly_js = plotly.offline.get_plotlyjs()
 
     # `</script>` dentro del JSON cerraría la etiqueta antes de tiempo.
     datos_json = json.dumps(P, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
-    html = (
-        plantilla
-        .replace("/*__PLOTLY__*/", plotly_js)
-        .replace("/*__PAYLOAD__*/", datos_json)
-        .replace("/*__APP__*/", app_js)
-    )
+    plantilla = (plantilla
+                 .replace("<title>Investia</title>", f"<title>{escape(P['config']['titulo'])}</title>")
+                 .replace("/*__APP__*/", app_js))
+    html = plantilla.replace("/*__PLOTLY__*/", plotly_js).replace("/*__PAYLOAD__*/", datos_json)
 
     salida = base / SALIDA
     salida.write_text(html, encoding="utf-8")
@@ -81,7 +90,10 @@ def generar(clave: str, base: Path = RAIZ, destino: Path | None = None) -> Path:
     mb = salida.stat().st_size / 1024 / 1024
     seg = (datetime.now() - t0).total_seconds()
     print(f"\n{salida.name}  ·  {mb:.1f} MB  ·  {seg:.0f} s")
-    print(f"  NAV del {P['meta']['actualizado'][:10]}  ·  {P['meta']['n_series']} series  ·  {P['meta']['n_fechas']} fechas")
+    print(f"  Precios hasta el {P['meta']['ultimo_vl']}  ·  {P['meta']['n_series']} series  ·  {P['meta']['n_fechas']} fechas")
+
+    if web:
+        publicar_web(plantilla, plotly_js, datos_json, P["meta"]["generado"], web)
 
     if destino:
         destino = Path(destino)
@@ -94,13 +106,13 @@ def generar(clave: str, base: Path = RAIZ, destino: Path | None = None) -> Path:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Genera el informe HTML de Investia.")
+    ap = argparse.ArgumentParser(description="Genera la web con el catálogo y sus precios.")
     ap.add_argument("-s", "--sincronizar", metavar="CARPETA",
                     help="carpeta donde dejar además una copia (Drive, Syncthing…)")
+    ap.add_argument("-w", "--web", metavar="CARPETA",
+                    help="carpeta donde dejar la versión para publicar (index.html + datos.js + plotly.min.js)")
     args = ap.parse_args()
-    clave = pedir_clave()
-
     try:
-        generar(clave, RAIZ, args.sincronizar)
+        generar(RAIZ, args.sincronizar, args.web)
     except carga.DatosNoDisponibles as e:
-        sys.exit(f"\nNo se puede generar el informe: {e}")
+        sys.exit(f"\nNo se puede generar la web: {e}")
