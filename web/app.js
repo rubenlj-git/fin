@@ -946,12 +946,15 @@ function cargarEjemplo(){
     coste_medio:vale(r.coste_medio) ? +r.coste_medio : null, nombre:r.nombre || ""})), [], false);
 }
 
-/* La plantilla: tres activos del catálogo y la liquidez, para rellenar. */
+/* La plantilla: la cartera de ejemplo, para cambiarle las cifras. Sin ella,
+   tres activos del catálogo y la liquidez. */
 function descargarPlantilla(){
-  const ej = FONDOS.filter(f => f.isin !== LIQUIDEZ && SERIES[f.isin]).slice(0, 3);
-  const filas = ["isin;participaciones;coste_medio;nombre"]
-    .concat(ej.map((f, k) => [f.isin, num(10 * (k + 1), 4), num(ultimoVL(f.isin) * 0.9, 4), f.nombre_fondo].join(";")))
-    .concat(["EUR;1500;1;Liquidez"]);
+  const E = (D.cartera_ejemplo || []).filter(r => porIsin[String(r.isin).toUpperCase()] || String(r.isin).toUpperCase() === LIQUIDEZ);
+  const filas = ["isin;participaciones;coste_medio;nombre"].concat(E.length
+    ? E.map(r => [r.isin, num(+r.participaciones, 4), vale(r.coste_medio) ? num(+r.coste_medio, 4) : "", r.nombre || nombreDe(r.isin)].join(";"))
+    : FONDOS.filter(f => f.isin !== LIQUIDEZ && SERIES[f.isin]).slice(0, 3)
+        .map((f, k) => [f.isin, num(10 * (k + 1), 4), num(ultimoVL(f.isin) * 0.9, 4), f.nombre_fondo].join(";"))
+        .concat(["EUR;1500;1;Liquidez"]));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + filas.join("\n")], {type:"text/csv;charset=utf-8"}));
   a.download = "plantilla_cartera.csv";
@@ -987,8 +990,8 @@ function renderSubir(){
     <h3>Cómo tiene que ser el CSV</h3>
     <p class="nota">Una fila por activo. Separado por <code>;</code> o por <code>,</code>, con coma o punto decimal: se reconoce solo.</p>
     <div class="tabla-wrap formato"><table><thead><tr><th>isin</th><th>participaciones</th><th>coste_medio</th><th>nombre</th></tr></thead><tbody>
-      <tr><td>IE00B03HD191</td><td>98,302</td><td>35,6046</td><td>Vanguard Global Stock</td></tr>
-      <tr><td>LU0113257694</td><td>38,99</td><td>20,52</td><td>Schroder Euro Corporate</td></tr>
+      <tr><td>IE00B03HD191</td><td>96,1202</td><td>34,332</td><td>Vanguard Global Stock</td></tr>
+      <tr><td>LU1623762843</td><td>2,4239</td><td>123,77</td><td>Carmignac Pf Credit</td></tr>
       <tr><td>EUR</td><td>1500</td><td>1</td><td>Liquidez</td></tr>
     </tbody></table></div>
     <ul class="nota">

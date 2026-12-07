@@ -48,8 +48,8 @@ Una fila por activo. Se puede hacer con Excel, LibreOffice o Google Sheets
 
 ```
 isin;participaciones;coste_medio;nombre
-IE00B03HD191;98,302;35,6046;Vanguard Global Stock Index
-LU0113257694;38,99;20,52;Schroder Euro Corporate Bond
+IE00B03HD191;96,1202;34,332;Vanguard Global Stock Index
+LU1623762843;2,4239;123,77;Carmignac Portfolio Credit
 EUR;1500;1;Liquidez
 ```
 
@@ -202,11 +202,15 @@ Python al generar la web; la tuya, con el mismo método, en el navegador.
 
 ## La cartera de ejemplo
 
-`herramientas/crear_ejemplo.py` crea el catálogo de 15 fondos, las 5 carteras
-modelo y la cartera ficticia de 10.000 € de `ejemplo/cartera.csv` (9.000 € el
-02/01/2023 en ocho fondos y 1.000 € más el 03/06/2024), a los precios reales
-de esas fechas. `datos/fondos.csv` y `datos/carteras_modelo.csv` sólo los
-escribe si no existen (con `--forzar`, los reescribe).
+`herramientas/crear_ejemplo.py` crea la cartera ficticia de `ejemplo/cartera.csv`:
+10.000 € invertidos el 02/01/2023 con los pesos de la cartera modelo
+Equilibrada (columna `Cartera_3` de `carteras_modelo.csv`), a los precios
+reales de ese día. Un fondo que aún no existía se compra el primer día que
+tiene precio. Se ejecuta de nuevo cuando cambian las carteras modelo
+(`--modelo` y `--importe` para otra cartera u otra cantidad).
+
+El botón «Descargar plantilla» de la web baja esta misma cartera, para
+cambiarle las cifras por las tuyas.
 
 ---
 
