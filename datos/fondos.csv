@@ -1,16 +1,342 @@
-﻿isin;nombre_fondo;categoria
-FR0000989626;Groupama Trésorerie IC;Monetarios
-FR0010149120;Carmignac Sécurité A EUR Acc;Renta Fija corto plazo
-LU0034353002;DWS Floating Rate Notes LC;Renta Fija corto plazo
-ES0175437039;Dunas Valor Prudente I FI;Renta Fija corto plazo
-LU0113257694;Schroder ISF Euro Corporate Bond A Acc EUR;Renta Fija medio plazo
-IE00B18GC888;Vanguard Global Bond Index Fund EUR Hedged Acc;Renta Fija medio plazo
-IE00B03HD191;Vanguard Global Stock Index Fund EUR Acc;Renta variable global
-IE00BYX5NX33;Fidelity MSCI World Index Fund P-Acc-EUR;Renta variable global
-LU0996182563;Amundi Index MSCI World AE-C;Renta variable global
-IE00BD0NCM55;iShares Developed World Index Fund (IE) D Acc EUR;Renta variable global
-IE00B42W4L06;Vanguard Global Small-Cap Index Fund EUR Acc;Renta variable global pequeñas compañías
-IE0032126645;Vanguard U.S. 500 Stock Index Fund EUR Acc;Renta variable EEUU
-IE00BYX5MX67;Fidelity S&P 500 Index Fund P-Acc-EUR;Renta variable EEUU
-IE0031786696;Vanguard Emerging Markets Stock Index Fund EUR Acc;Renta variable emergentes
-LU1213836080;Fidelity Funds Global Technology Fund A-Acc-EUR;Renta variable tecnología
+﻿nombre_fondo;isin;links;categoria;categoria_detalle;yahoo
+DWS Floating Rate Notes LC;LU0034353002;https://www.finect.com/fondos-inversion/LU0034353002-Dws_floating_rate_notes_lc;Monetarios;RF Ultra Corto Plazo EUR;
+Dunas Valor Prudente FI;ES0175437039;https://www.finect.com/fondos-inversion/ES0175437039-Dunas_valor_prudente_i_fi;Alternativos;Alt - Multiestrategia;
+Gesconsult Corto Plazo I FI;ES0138922069;https://www.finect.com/fondos-inversion/ES0138922069-Gesconsult_corto_plazo_i_fi;Monetarios;RF Ultra Corto Plazo EUR;
+Renta 4 Renta Fija Euro FI;ES0173319031;https://www.finect.com/fondos-inversion/ES0173319031-Renta_4_renta_fija_euro_fi;Monetarios;RF Ultra Corto Plazo EUR;
+Aegon European ABS Fund A EUR Acc;IE00BG226Z29;https://www.finect.com/fondos-inversion/IE00BG226Z29-Aegon_european_abs_a_eur_acc;Renta Fija corto plazo;RF Otros;
+Evli Nordic Corporate Bond B;FI0008811997;https://www.finect.com/fondos-inversion/FI0008811997-Evli_nordic_corporate_bond_b;Renta Fija corto plazo;RF Flexible EUR;
+Neuberger Berman Short Duration Euro Bond Fund Class EUR I Accumulating;IE00BFZMJT78;https://www.finect.com/fondos-inversion/IE00BFZMJT78-Neuberger_berman_ultr_st_er_bd_eur_iacc;Renta Fija corto plazo;RF Diversificada Corto Plazo EUR;
+B&H Deuda FI;ES0112618006;https://www.finect.com/fondos-inversion/ES0112618006-Bh_deuda_fi;Renta Fija corto plazo;RF Flexible EUR;
+Amundi S.F. - Diversified Short-Term Bond Select A EUR ND;LU1706854152;https://www.finect.com/fondos-inversion/LU1706854152-Amundi_sf_diversified_st_bd_a_eur_nd;Renta Fija corto plazo;RF Diversificada Corto Plazo EUR;
+Pareto Nordic Cross Credit R EUR;LU2200514128;https://www.finect.com/fondos-inversion/LU2200514128-Pareto_nordic_cross_credit_r_eur;Renta Fija corto plazo;RF Otros;
+Storm Fund II - Storm Bond Fund RC EUR;LU0840158819;https://www.finect.com/fondos-inversion/LU0840158819-Storm_bond_rc_eur;Renta Fija medio plazo;NOK High Yield Bond;
+Gamma Global A FI;ES0140794001;https://www.finect.com/fondos-inversion/ES0140794001-Gamma_global_fi;Mixtos;Mixtos Defensivos EUR - Global;
+M&G (Lux) Global Floating Rate High Yield Fund EUR A-H Acc;LU1670722161;https://www.finect.com/fondos-inversion/LU1670722161-Mg_lux_glb_fl_rt_hy_a_h_eur_acc;Renta Fija medio plazo;RF Bonos Alto Rendimiento Global;
+Buy & Hold Luxembourg B&H Bond Class 1;LU1988110927;https://www.finect.com/fondos-inversion/LU1988110927-Buy__hold_luxembourg_bh_bond_class_1;Renta Fija medio plazo;RF Flexible EUR;
+Merchbanc FCP Renta Fija Flexible;LU2222028099;https://www.finect.com/fondos-inversion/LU2222028099-Merchbanc_fcp_renta_fija_flex_a;Renta Fija medio plazo;RF Flexible EUR;
+SIH FCP - BrightGate Global Income Fund;LU0942882589;https://www.finect.com/fondos-inversion/LU0942882589-Sigma_inv_house_fcp_brightg_glb_inc_a_i;Renta Fija medio plazo;RF Flexible Global-EUR Cubierto;
+Candriam Bonds Global High Yield;LU0170291933;https://www.finect.com/fondos-inversion/LU0170291933-Candriam_bds_global_hi_yld_c_eur_cap;Renta Fija medio plazo;RF Bonos Alto Rendimiento Global - EUR Cubierto;
+Carmignac Pf Credit A EUR Acc;LU1623762843;https://www.finect.com/fondos-inversion/LU1623762843-Carmignac_pf_credit_a_eur_acc;Renta Fija medio plazo;RF Flexible EUR;
+Ábaco Renta Fija Mixta Global FI;ES0140072028;https://www.finect.com/fondos-inversion/ES0140072028-Abaco_renta_fija_mixta_global_c_fi;Mixtos;Mixtos Defensivos EUR - Global;
+Man Funds VI plc - Man High Yield Opportunities D EUR;IE00BDTYYP61;https://www.finect.com/fondos-inversion/IE00BDTYYP61-Man_glg_hi_yld_opps_d_eur_acc;Renta Fija medio plazo;RF Bonos Alto Rendimiento Global - EUR Cubierto;
+Lazard Euro Short Duration Income Opportunities SRI RC EUR;FR0013506987;https://www.finect.com/fondos-inversion/FR0013506987-Lazard_euro_sht_dur_high_yld_sri_rc_eur;Renta Fija corto plazo;RF Flexible EUR;
+Cartesio X FI;ES0116567035;https://www.finect.com/fondos-inversion/ES0116567035-Cartesio_x_fi;Mixtos;Mixtos Defensivos EUR;
+20+ Year Euro Treasury Index Fund - Euro Shares (VGYETII);IE00B246KL88;https://www.finect.com/fondos-inversion/IE00B246KL88-Vanguard_20_yr__trs_idx__acc;Renta Fija largo plazo;RF Largo Plazo EUR;
+Vanguard Global Stock Index Fund EUR Acc;IE00B03HD191;https://www.finect.com/fondos-inversion/IE00B03HD191-Vanguard_glb_stk_idx__acc;Renta variable global;RV Global Cap. Grande Blend;
+Vanguard Emerging Markets Stock Index Fund EUR Acc;IE0031786696;https://www.finect.com/fondos-inversion/IE0031786696-Vanguard_em_mkts_stk_idx__acc;Renta variable emergentes;RV Global Emergente;
+Pictet-China Index P EUR;LU0625737910;https://www.finect.com/fondos-inversion/LU0625737910-Pictetchina_index_p_eur;Renta variable Asia y países;RV China;
+Fidelity Funds - Global Technology Fund A-Acc-EUR;LU1213836080;https://www.finect.com/fondos-inversion/LU1213836080-Fidelity_global_technology_aacceur;Renta variable tecnología;RV Sector Tecnología;
+Cobas Internacional FI;LU1598719752;https://www.finect.com/fondos-inversion/LU1598719752-Cobas_international_p_acc_eur;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Hamco SICAV Global Value;LU3038481936;https://www.finect.com/fondos-inversion/LU3038481936-Hamco_global_value_r_eur_acc;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Horos Value Internacional FI;ES0146309002;https://www.finect.com/fondos-inversion/ES0146309002-Horos_value_internacional_fi;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Azvalor Internacional FI;ES0112611001;https://www.finect.com/fondos-inversion/ES0112611001-Azvalor_internacional_fi;Renta variable global;RV Global Cap. Flexible;
+M&G European Strategic Value Fund EUR A Acc;LU1670707527;https://www.finect.com/fondos-inversion/LU1670707527-Mg_lux_eurp_strat_val_a_eur_acc;Renta variable Europa;RV Europa Cap. Grande Value;
+Robeco QI Emerging Markets Active Equities D € (Finect);LU0329355670;https://www.finect.com/fondos-inversion/LU0329355670-Robeco_qi_em_active_equities_d_;Renta variable emergentes;RV Global Emergente;
+Myinvestor Value C FI (Finect);ES0165243025;https://www.finect.com/fondos-inversion/ES0165243025-Myinvestor_value_c_fi;Renta variable global pequeñas compañías;RV Europa Cap. Pequeña;
+EverCapital Investments UCITS (Finect);LU1953238794;https://www.finect.com/fondos-inversion/LU1953238794-Ec_sicav_evercapital_invms_ucits_i_rtl;Mixtos;Mixtos Flexibles EUR - Global;
+Avantage Fund FI (Finect);ES0112231016;https://www.finect.com/fondos-inversion/ES0112231016-Avantage_fund_b_fi;Mixtos;Mixtos Flexibles EUR - Global;
+Heptagon Fund ICAV - Kopernik Global All-Cap Equity Fund AE EUR Acc (Finect);IE00BH6XSF26;https://www.finect.com/fondos-inversion/IE00BH6XSF26-Heptagon_kopernik_glb_allcp_eq_ae__acc;Renta variable global;RV Global Cap. Flexible;
+Janus Henderson Horizon Global Smaller Companies Fund A2 EUR (Finect);LU1984712320;https://www.finect.com/fondos-inversion/LU1984712320-Janus_henderson_hrzn_glb_sc_a2_eur_acc;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Cobas LUX SICAV - Palm Harbour Global Value Fund-F Acc EUR (Finect);LU1935059029;https://www.finect.com/fondos-inversion/LU1935059029-Palm_harbour_global_value_f_eur_acc;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Dunas Valor Equilibrado R FI;ES0175414012;https://www.finect.com/fondos-inversion/ES0175414012-Dunas_valor_equilibrado_r_fi;Alternativos;Alt - Multiestrategia;
+Dunas Valor Flexible R FI;ES0175316019;https://www.finect.com/fondos-inversion/ES0175316019-Dunas_valor_flexible_r_fi;Alternativos;Alt - Multiestrategia;
+DNCA Invest Alpha Bonds A EUR;LU1694789451;https://www.finect.com/fondos-inversion/LU1694789451-Dnca_invest_alpha_bonds_a_eur;Alternativos;RF Flexible Global;
+Helium Fund - Helium Selection;LU1112771503;https://www.finect.com/fondos-inversion/LU1112771503-Helium_fund_selection_beur;Alternativos;Alt - Event Driven;
+JupiterMerian Global Equity Absolute Return Fund L (EUR) Hedged Acc;IE00BLP5S460;https://www.finect.com/fondos-inversion/IE00BLP5S460-Jupitermerian_glb_eq_absrt_l__h_acc;Alternativos;Equity Market Neutral USD;
+JPMorgan Funds - Europe Equity Absolute Alpha Fund A (perf) (acc) - EUR;LU1001747408;https://www.finect.com/fondos-inversion/LU1001747408-Jpm_europe_eq_abs_alp_a_perf_acc_eur;Alternativos;Alt - Market Neutral - RV;
+BlackRock Systematic Asia Pacific Equity Absolute Return Fd A2 EUR Hedged;LU1508158430;https://www.finect.com/fondos-inversion/LU1508158430-Bsf_asia_pacific_divers_eq_ar_a2_eur_h;Alternativos;Equity Market Neutral USD;
+Man Alpha Select Alternative;IE00B5ZNKR51;https://www.finect.com/fondos-inversion/IE00B5ZNKR51-Man_glg_alpha_select_alt_dlh_eur;Alternativos;Equity Market Neutral Other;
+Acacia Renta Dinámica Origen FI;ES0157935000;https://www.finect.com/fondos-inversion/ES0157935000-Acacia_renta_dinamica_fi;Mixtos;Mixtos Flexibles EUR;
+Assenagon I Multi Asset Balanced (P2);LU2794620331;https://www.finect.com/fondos-inversion/LU2794620331-Assenagon_i_multi_asset_bal_p2_eur_acc;Mixtos;Mixtos Moderados EUR - Global;
+Atmos Global FI;ES0111089001;https://www.finect.com/fondos-inversion/ES0111089001-Atmos_global_fi;Mixtos;Mixtos Flexibles EUR - Global;
+Avantage Fund FI;ES0112231008;https://www.finect.com/fondos-inversion/ES0112231008-Avantage_fund_a_fi;Mixtos;Mixtos Flexibles EUR - Global;
+BlackRock Strategic Fds - BlackRock Systematic Asia Pacific Equity Absolute Return Fd A2 USD;LU1508157978;https://www.finect.com/fondos-inversion/LU1508157978-Bsf_asia_pacific_divers_eq_ar_a2_usd;Alternativos;Equity Market Neutral USD;
+BlackRock Strategic Funds - BlackRock Systematic Asia Pacific Equity Absolute Return Fund;LU1593227850;https://www.finect.com/fondos-inversion/LU1593227850-Bsf_asia_pacific_divers_eq_ar_d2_eur_h;Alternativos;Equity Market Neutral USD;
+Candriam Index Arbitrage;FR0010016477;https://www.finect.com/fondos-inversion/FR0010016477-Candriam_index_arbitrage_classique_eur;Alternativos;Alt - Arbitraje de deuda;
+Cinvest Multigestión Selección Oricalco FI;ES0107696074;https://www.finect.com/fondos-inversion/ES0107696074-Alcala_multigestion_selec_oricalco_fi;Mixtos;Mixtos Flexibles EUR - Global;
+Dunas Valor Flexible FI;ES0175316001;https://www.finect.com/fondos-inversion/ES0175316001-Dunas_valor_flexible_i_fi;Alternativos;Alt - Multiestrategia;
+Fidelity Physical Bitcoin ETP;XS2434891219;https://www.finect.com/fondos-inversion/XS2434891219-Fidelity_physical_bitcoin_etp;Cripto;Digital Assets;
+Global Allocation FI;ES0116848005;https://www.finect.com/fondos-inversion/ES0116848005-Global_allocation_r_fi;Mixtos;Mixtos Otros;
+Helium Fund - Helium Selection S-EUR;LU1112771768;https://www.finect.com/fondos-inversion/LU1112771768-Helium_fund_selection_seur;Alternativos;Alt - Event Driven;
+Invesco Physical Gold ETC;IE00B579F325;https://www.finect.com/fondos-inversion/IE00B579F325-Invesco_physical_gold_etc;Oro y metales;Materias Primas - Metales Preciosos;
+JPMorgan Funds - Europe Equity Absolute Alpha Fund C (perf) (acc) EUR;LU1001748398;https://www.finect.com/fondos-inversion/LU1001748398-Jpm_europe_eq_abs_alp_c_perf_acc_eur;Alternativos;Alt - Market Neutral - RV;
+Leverage Shares 5x Long S&P 500 ETP Securities;XS2399364582;https://www.finect.com/fondos-inversion/XS2399364582-Leverage_shares_5x_long_us_500_etp_scs;Apalancados e inversos;Trading - Apalancados/Inversos RV;
+Liontrust GF European Strategic Equity Fund A4 Acc EUR;IE00BLG2W007;https://www.finect.com/fondos-inversion/IE00BLG2W007-Liontrust_gf_eurpstrateq_a4_acc_;Alternativos;Alt - Long/Short RV Europa;
+Pictet TR - Atlas P EUR;LU1433232854;https://www.finect.com/fondos-inversion/LU1433232854-Pictet_tr__atlas_p_eur;Alternativos;Alt - Long/Short RV Global;
+Renta 4 Multigestión Numantia Patrimonio Global FI;ES0173311103;https://www.finect.com/fondos-inversion/ES0173311103-Renta_4_multigestion_num_patr_glb_fi;Mixtos;Mixtos Flexibles EUR - Global;
+Renta 4 Valor Relativo FI;ES0128522002;https://www.finect.com/fondos-inversion/ES0128522002-Renta_4_valor_relativo_r_fi;Alternativos;Alt - Global Macro;
+AXA Trésor Court Terme;FR0000447823;https://www.finect.com/fondos-inversion/FR0000447823-Axa_tresor_court_terme_c;Monetarios;Mercado Monetario Corto Plazo EUR;
+Amundi Ultra Short Term Bond SRI;FR0011088657;https://www.finect.com/fondos-inversion/FR0011088657-Amundi_ultra_short_term_bond_sri_i_c;Monetarios;RF Ultra Corto Plazo EUR;
+Gesconsult Corto Plazo A FI;ES0138922036;https://www.finect.com/fondos-inversion/ES0138922036-Gesconsult_corto_plazo_a_fi;Monetarios;RF Ultra Corto Plazo EUR;
+Groupama Trésorerie;FR0000989626;https://www.finect.com/fondos-inversion/FR0000989626-Groupama_tresorerie_ic;Monetarios;Mercado Monetario EUR;
+La Française Trésorerie ISR;FR0000991390;https://www.finect.com/fondos-inversion/FR0000991390-La_francaise_tresorerie_isr_r;Monetarios;Mercado Monetario EUR;
+Multi Units Luxembourg - Amundi Smart Overnight Return;LU1190417599;https://www.finect.com/fondos-inversion/LU1190417599-Lyxor_smart_overnight_return_etf_c_eur;Monetarios;Mercado Monetario EUR;
+Ostrum Credit Ultra Short Plus;FR001400CFA4;https://www.finect.com/fondos-inversion/FR001400CFA4-Ostrum_sri_credit_ultra_short_plus_rc;Monetarios;RF Ultra Corto Plazo EUR;
+Ostrum Credit Ultra Shrot Plus SI-C EUR;FR0007053749;https://www.finect.com/fondos-inversion/FR0007053749-Ostrum_sri_credit_ultra_short_plus_si_c;Monetarios;RF Ultra Corto Plazo EUR;
+Pictet-Short-Term Money Market JPY;LU0309035441;https://www.finect.com/fondos-inversion/LU0309035441-Pictetshortterm_money_market_jpy_p;Monetarios;Mercado Monetario Otros;
+Renta 4 Renta Fija 6 Meses FI;ES0128520006;https://www.finect.com/fondos-inversion/ES0128520006-Renta_4_renta_fija_6_meses_fi;Monetarios;Mercado Monetario EUR;
+Santander Rendimiento FI;ES0138534054;https://www.finect.com/fondos-inversion/ES0138534054-Santander_rendimiento_cartera_fi;Monetarios;RF Ultra Corto Plazo EUR;
+AXA World Funds - Euro Long Duration Bonds;LU0251661590;https://www.finect.com/fondos-inversion/LU0251661590-Axawf_euro_10__lt_e_cap_eur;Renta Fija largo plazo;RF Largo Plazo EUR;
+BlueBay Funds - BlueBay Investment Grade Euro Government Bond Fund;LU0549541232;https://www.finect.com/fondos-inversion/LU0549541232-Bluebay_inv_grd_euro_govt_bd_m_eur_acc;Renta Fija largo plazo;RF Deuda Pública EUR;
+Vanguard U.S. Government Bond Index Fund;IE0007471471;https://www.finect.com/fondos-inversion/IE0007471471-Vanguard_us_govt_bd_idx__h_acc;Renta Fija largo plazo;RF Deuda Pública USD;
+iShares $ Treasury Bond 20+yr UCITS ETF;IE00BD8PGZ49;https://www.finect.com/fondos-inversion/IE00BD8PGZ49-Ishares__treasury_bd_20y_etf_eur_hdist;Renta Fija largo plazo;RF Deuda Pública USD;
+iShares € Govt Bond 20yr Target Duration UCITS ETF;IE00BSKRJX20;https://www.finect.com/fondos-inversion/IE00BSKRJX20-Ishares__govt_bond_20y_tgtdur_etf_dist;Renta Fija largo plazo;RF Largo Plazo EUR;
+AXA World Funds - Euro Credit Total Return;LU1164219682;https://www.finect.com/fondos-inversion/LU1164219682-Axawf_euro_credit_total_ret_a_cap_eur;Renta Fija medio plazo;RF Flexible EUR;
+Aegon European ABS Fund B EUR Acc;IE00BZ005D22;https://www.finect.com/fondos-inversion/IE00BZ005D22-Aegon_european_abs_b_eur_acc;Renta Fija corto plazo;RF Otros;
+Algebris UCITS Funds plc - Algebris Financial Credit Fund R EUR Acc;IE00B8J38129;https://www.finect.com/fondos-inversion/IE00B8J38129-Algebris_financial_credit_r_eur_acc;Renta Fija medio plazo;EUR Subordinated Bond;
+Artemis Funds (Lux) - Short-Dated Global High Yield Bond Fund I USD Accumulation;LU1988890080;https://www.finect.com/fondos-inversion/LU1988890080-Artemisfdslux_sd_glb_hy_bd_i_usd_acc;Renta Fija corto plazo;RF Bonos Alto Rendimiento Global;
+Candriam Bonds Global High Yield Class N EUR Cap;LU0170293632;https://www.finect.com/fondos-inversion/LU0170293632-Candriam_bds_global_hi_yld_c_eur_cap;Renta Fija medio plazo;RF Bonos Alto Rendimiento Global - EUR Cubierto;
+Candriam Long Short Credit Classique;FR0010760694;https://www.finect.com/fondos-inversion/FR0010760694-Candriam_long_short_credit_classique;Alternativos;RF Flexible Global-EUR Cubierto;
+DNCA Invest Alpha Bonds;LU1694789535;https://www.finect.com/fondos-inversion/LU1694789535-Dnca_invest_alpha_bonds_b_eur;Alternativos;RF Flexible Global;
+European Specialist Investment Funds - M&G Total Return Credit Investment;LU2482630675;https://www.finect.com/fondos-inversion/LU2482630675-Mg_total_return_crdt_invmt_p_eur_acc;Renta Fija medio plazo;RF Flexible Global-EUR Cubierto;
+Fidelity Funds - Euro Corporate Bond Fund;LU0370787193;https://www.finect.com/fondos-inversion/LU0370787193-Fidelity_euro_corporate_bond_aacceur;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+Flossbach von Storch - Bond Opportunities;LU1481583711;https://www.finect.com/fondos-inversion/LU1481583711-Fvs_bond_opportunities_rt;Renta Fija medio plazo;RF Flexible Global-EUR Cubierto;
+GAM Star Fund plc - GAM Swiss Re Cat Bond Class Ordinary EUR Accumulation Hedged;IE00B3Q8M574;https://www.finect.com/fondos-inversion/IE00B3Q8M574-Gam_star_cat_bond_ord_eur_acc;Renta Fija medio plazo;RF Otros;
+Invesco Funds - Invesco Euro Corporate Bond Fund;LU0955863922;https://www.finect.com/fondos-inversion/LU0955863922-Invesco_euro_corporate_bond_z_eur_acc;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+Lazard Credit Fi SRI RVC EUR;FR0010752543;https://www.finect.com/fondos-inversion/FR0010752543-Lazard_credit_fi_sri_rvc_eur;Renta Fija medio plazo;EUR Subordinated Bond;
+M&G (Lux) Emerging Markets Bond Fund EUR A-H Acc;LU1670631289;https://www.finect.com/fondos-inversion/LU1670631289-Mg_lux_em_mkts_bd_a_h_eur_acc;Renta Fija medio plazo;RF Global Emergente;
+MFS Meridian Funds - Euro Credit Fund;LU1914597502;https://www.finect.com/fondos-inversion/LU1914597502-Mfs_meridian_euro_credit_a1_eur;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+Man Funds plc - Man Dynamic Income;IE00008TZ2E8;https://www.finect.com/fondos-inversion/IE00008TZ2E8-Man_glg_dynamic_income_d_h_eur_cap;Renta Fija medio plazo;RF Flexible Global-USD Cubierto;
+Man Funds plc - Man Euro Corporate Bond D EUR;IE000JM1MJ59;https://www.finect.com/fondos-inversion/IE000JM1MJ59-Man_glg_euro_corporate_bond_d_eur_acc;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+Man Funds plc - Man Global Investment Grade Opportunities I H EUR;IE000VA5W9H0;https://www.finect.com/fondos-inversion/IE000VA5W9H0-Man_glg_glingd_opports_i_h_eur_acc;Renta Fija medio plazo;RF Deuda Corporativa Global - USD Cubierto;
+Man Global Investment Grade Opportunities;IE000XOE1GE5;https://www.finect.com/fondos-inversion/IE000XOE1GE5-Man_glg_glingd_opports_i_usd_acc;Renta Fija medio plazo;RF Deuda Corporativa Global - USD Cubierto;
+Man Global Investment Grade Opportunities;IE000MI53C66;https://www.finect.com/fondos-inversion/IE000MI53C66-Man_glg_glingd_opports_d_h_eur_acc;Renta Fija medio plazo;RF Deuda Corporativa Global - USD Cubierto;
+Muzinich Enhancedyield Short-Term Fund Hedged USD Accumulation R Units;IE00B51H7M53;https://www.finect.com/fondos-inversion/IE00B51H7M53-Muzinich_enhancedyield_st_husd_acc_r;Renta Fija corto plazo;RF Flexible Global-EUR Cubierto;
+PIMCO GIS plc - Euro Credit Fund;IE00B3KR3M49;https://www.finect.com/fondos-inversion/IE00B3KR3M49-Pimco_gis_euro_credit_e_eur_acc;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+PIMCO GIS plc - Income Fund;IE00B84J9L26;https://www.finect.com/fondos-inversion/IE00B84J9L26-Pimco_gis_income_e_eur_hedged_acc;Renta Fija medio plazo;RF Flexible Global-USD Cubierto;
+Pareto Nordic Corporate Bond H EUR;LU1311575093;https://www.finect.com/fondos-inversion/LU1311575093-Pareto_nordic_corporate_bond_h_eur;Renta Fija medio plazo;NOK High Yield Bond;
+Pareto Nordic Cross Credit H I EUR;LU2023201044;https://www.finect.com/fondos-inversion/LU2023201044-Pareto_nordic_cross_credit_h_i_eur;Renta Fija corto plazo;RF Otros;
+SIH FCP - BrightGate Global Income Fund;LU1984948874;https://www.finect.com/fondos-inversion/LU1984948874-Sigma_inv_house_fcp_brightg_glb_inc_f;Renta Fija medio plazo;RF Flexible Global-EUR Cubierto;
+Schroder International Selection Fund EURO Corporate Bond;LU0607220562;https://www.finect.com/fondos-inversion/LU0607220562-Schroder_isf_euro_corp_bd_a_acc_eur_h;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+Schroder International Selection Fund EURO Corporate Bond;LU0113258742;https://www.finect.com/fondos-inversion/LU0113258742-Schroder_isf_euro_corp_bd_c_acc_eur;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+Schroder International Selection Fund EURO Corporate Bond;LU0113257694;https://www.finect.com/fondos-inversion/LU0113257694-Schroder_isf_euro_corp_bd_a_acc_eur;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+Schroder International Selection Fund EURO Corporate Bond;LU0607220646;https://www.finect.com/fondos-inversion/LU0607220646-Schroder_isf_euro_corp_bd_c_acc_eur_durh;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+Schroder International Selection Fund EURO High Yield;LU0849399786;https://www.finect.com/fondos-inversion/LU0849399786-Schroder_isf_euro_hi_yld_a_acc;Renta Fija medio plazo;RF Bonos Alto Rendimiento EUR;
+Sissener SICAV - Sissener Corporate Bond Fund RF EUR;LU2262945038;https://www.finect.com/fondos-inversion/LU2262945038-Sissener_corporate_bond_rf_eur;Renta Fija medio plazo;NOK High Yield Bond;
+Twelve Capital UCITS ICAV - Twelve Cat Bond Fund P EUR Acc;IE00BD2B9710;https://www.finect.com/fondos-inversion/IE00BD2B9710-Twelve_cat_bond_p_eur_acc;Renta Fija medio plazo;RF Otros;
+Vanguard Global Bond Index Fund;IE00B18GC888;https://www.finect.com/fondos-inversion/IE00B18GC888-Vanguard_global_bd_idx_eur_h_acc;Renta Fija medio plazo;RF Global - USD Cubierto;
+Vanguard Global Short-Term Bond Index Fund;IE00BH65QP47;https://www.finect.com/fondos-inversion/IE00BH65QP47-Vanguard_glb_st_bd_idx__h_acc;Renta Fija corto plazo;RF Global - USD Cubierto;
+Vanguard Global Short-Term Corporate Bond Index Fund;IE00BDFB7290;https://www.finect.com/fondos-inversion/IE00BDFB7290-Vanguard_glb_st_corp_bd_idx__h_acc;Renta Fija corto plazo;RF Deuda Corporativa Global - USD Cubierto;
+iShares Euro Investment Grade Corporate Bond Index Fund (IE);IE00B67T5G21;https://www.finect.com/fondos-inversion/IE00B67T5G21-Ishares_euro_invgrdcorpbdidxieinstacc;Renta Fija medio plazo;RF Deuda Corporativa EUR;
+iShares Global Aggregate 1-5 Year Bond Index Fund (IE);IE0004ZP1ND3;https://www.finect.com/fondos-inversion/IE0004ZP1ND3-Ishares_glb_agg_15yrbdidxie_s_a_eurh;Renta Fija corto plazo;RF Global;
+iShares Screened Global Corporate Bond Index Fund (IE);IE00BJN4RG66;https://www.finect.com/fondos-inversion/IE00BJN4RG66-Ishares_esg_scrn_gl_corpbd_idx_d_eurh_a;Renta Fija medio plazo;RF Deuda Corporativa Global;
+Ábaco Renta Fija R FI;ES0124526015;https://www.finect.com/fondos-inversion/ES0124526015-Abaco_renta_fija_r_fi;Renta Fija medio plazo;RF Bonos Alto Rendimiento EUR;
+Amundi S.F. - Diversified Short-Term Bond;LU2357810931;https://www.finect.com/fondos-inversion/LU2357810931-Amundi_sf_diversified_st_bd_r_eur_ad;Renta Fija corto plazo;RF Diversificada Corto Plazo EUR;
+Carmignac Sécurité;FR0010149120;https://www.finect.com/fondos-inversion/FR0010149120-Carmignac_securite_aw_eur_acc;Renta Fija corto plazo;RF Diversificada Corto Plazo EUR;
+Evli Short Corporate Bond B;FI0008800511;https://www.finect.com/fondos-inversion/FI0008800511-Evli_short_corporate_bond_b;Renta Fija corto plazo;RF Deuda Corporativa Corto Plazo EUR;
+Lazard Euro Short Duration;FR0000027609;https://www.finect.com/fondos-inversion/FR0000027609-Lazard_euro_short_duration_sri_ic;Renta Fija corto plazo;RF Deuda Corporativa Corto Plazo EUR;
+Natixis AM Funds - Ostrum Credit Short Duration;LU0935222066;https://www.finect.com/fondos-inversion/LU0935222066-Ostrum_euro_short_term_credit_ra_eur;Renta Fija corto plazo;RF Deuda Corporativa Corto Plazo EUR;
+Ostrum Crédit Euro 1-3;FR0011071778;https://www.finect.com/fondos-inversion/FR0011071778-Ostrum_sri_credit_euro_13_rc;Renta Fija corto plazo;RF Deuda Corporativa Corto Plazo EUR;
+PIMCO GIS Low Duration Income Fund Institutional EUR (Hedged) Accumulation;IE00BDT57V65;https://www.finect.com/fondos-inversion/IE00BDT57V65-Pimco_gis_low_dur_inc_inst_eur_h_acc;Renta Fija corto plazo;RF Diversificada Corto Plazo USD;
+Renta 4 Renta Fija FI;ES0176954016;https://www.finect.com/fondos-inversion/ES0176954016-Renta_4_renta_fija_i_fi;Renta Fija corto plazo;RF Diversificada Corto Plazo EUR;
+Renta 4 Renta Fija FI;ES0176954008;https://www.finect.com/fondos-inversion/ES0176954008-Renta_4_renta_fija_r_fi;Renta Fija corto plazo;RF Diversificada Corto Plazo EUR;
+UBAM - Dynamic US Dollar Bond;LU0352158918;https://www.finect.com/fondos-inversion/LU0352158918-Ubam_dynamic_us_dollar_bond_ahc_eur;Renta Fija corto plazo;USD Corporate Bond - Short Term;
+Allianz Global Investors Fund - Allianz Global Artificial Intelligence;LU1548497699;https://www.finect.com/fondos-inversion/LU1548497699-Allianz_global_artfcl_intlgc_at_eur;Renta variable tecnología;RV Sector Tecnología;
+Amundi Funds - European Equity Small Cap;LU1883306497;https://www.finect.com/fondos-inversion/LU1883306497-Amundi_fds_european_eq_sm_cp_a_eur_c;Renta variable Europa;RV Europa Cap. Mediana;
+Amundi Index MSCI World;LU0996182563;https://www.finect.com/fondos-inversion/LU0996182563-Amundi_is_msci_world_aec;Renta variable global;RV Global Cap. Grande Blend;
+Amundi MSCI Brazil UCITS ETF;LU1900066207;https://www.finect.com/fondos-inversion/LU1900066207-Lyxor_msci_brazil_etf_acc;Renta variable Asia y países;RV Brasil;
+Amundi MSCI Water ESG Screened UCITS ETF;FR0010527275;https://www.finect.com/fondos-inversion/FR0010527275-Lyxor_msci_water_esg_fltrd_dr_etf_dist;Renta variable sectores;RV Sector Agua;
+Ashoka WhiteOak ICAV - Ashoka WhiteOak India Opportunities Fund;IE00BDR0JY05;https://www.finect.com/fondos-inversion/IE00BDR0JY05-Ashoka_whiteoak_india_opps_d_eur_acc;Renta variable Asia y países;RV India;
+Bestinfond FI;ES0114673033;https://www.finect.com/fondos-inversion/ES0114673033-Bestinfond_fi;Renta variable global;RV Europa Cap. Flexible;
+Brandes European Value Fund;IE0031574647;https://www.finect.com/fondos-inversion/IE0031574647-Brandes_european_value_a_euro;Renta variable Europa;RV Europa Cap. Grande Value;
+Capital Group New Perspective Fund (LUX);LU1295551144;https://www.finect.com/fondos-inversion/LU1295551144-Capital_group_new_pers_lux_b;Renta variable global;RV Global Cap. Grande Growth;
+Capital Group New Perspective Fund (LUX) B;LU1295552621;https://www.finect.com/fondos-inversion/LU1295552621-Capital_group_new_pers_lux_b;Renta variable global;RV Global Cap. Grande Growth;
+Carmignac Investissement;FR0010148981;https://www.finect.com/fondos-inversion/FR0010148981-Carmignac_investissement_a_eur_acc;Renta variable global;RV Global Cap. Grande Growth;
+Cobas Internacional FI;ES0119199000;https://www.finect.com/fondos-inversion/ES0119199000-Cobas_internacional_c_fi;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Cobas LUX SICAV - Cobas Large Cap Fund;LU1598720172;https://www.finect.com/fondos-inversion/LU1598720172-Cobas_large_cap_p_acc_eur;Renta variable global;RV Global Cap. Flexible;
+Cobas LUX SICAV - Cobas Selection Fund;LU1372006947;https://www.finect.com/fondos-inversion/LU1372006947-Cobas_selection_p_acc_eur;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Cobas Selección FI;ES0124037013;https://www.finect.com/fondos-inversion/ES0124037013-Cobas_seleccion_d_fi;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+DWS Artificial Intelligence;DE0008474149;https://www.finect.com/fondos-inversion/DE0008474149-Dws_artificial_intelligence_nd;Renta variable tecnología;RV Sector Tecnología;
+DWS Invest - Gold and Precious Metals Equities;LU0273159177;https://www.finect.com/fondos-inversion/LU0273159177-Dws_invest_gold_and_prec_mtl_eqs_lc;Renta variable sectores;RV Sector Oro y Metales Preciosos;
+Echiquier Artificial Intelligence;LU1819480192;https://www.finect.com/fondos-inversion/LU1819480192-Echiquier_artificial_intelligence_b_eur;Renta variable tecnología;RV Sector Tecnología;
+Fidelity Funds - China Focus Fd;LU0318931192;https://www.finect.com/fondos-inversion/LU0318931192-Fidelity_china_focus_aacceur;Renta variable Asia y países;RV China;
+Fidelity Funds - Euro 50 Index Fund;LU0261952682;https://www.finect.com/fondos-inversion/LU0261952682-Fidelity_euro_stoxx_50_aacceur;Renta variable Europa;RV Zona Euro Cap. Grande;
+Fidelity Funds - European Smaller Companies Fund;LU0261951528;https://www.finect.com/fondos-inversion/LU0261951528-Fidelity_european_smlr_coms_aacceur;Renta variable Europa;RV Europa Cap. Pequeña;
+Fidelity Funds - Global Equity Income Fund;LU1084165056;https://www.finect.com/fondos-inversion/LU1084165056-Fidelity_global_equity_inc_amincgeur;Renta variable global dividendo;RV Global Alto Dividendo;
+Fidelity Funds - Global Healthcare Fund;LU0261952419;https://www.finect.com/fondos-inversion/LU0261952419-Fidelity_sust_glb_hlthcare_aacceur;Renta variable sectores;RV Sector Salud;
+Fidelity Funds - Global Technology Fund;LU0346389348;https://www.finect.com/fondos-inversion/LU0346389348-Fidelity_global_technology_yacceur;Renta variable tecnología;RV Sector Tecnología;
+Fidelity Funds - Global Technology Fund;LU0115773425;https://www.finect.com/fondos-inversion/LU0115773425-Fidelity_global_technology_eacceur;Renta variable tecnología;RV Sector Tecnología;
+Fidelity MSCI Emerging Markets Index Fund;IE00BYX5M476;https://www.finect.com/fondos-inversion/IE00BYX5M476-Fidelity_msci_emerg_mkts_indx_eur_p_acc;Renta variable emergentes;RV Global Emergente;
+Fidelity MSCI Japan Index Fund (divisa cubierta);IE00BYX5NH74;https://www.finect.com/fondos-inversion/IE00BYX5NH74-Fidelity_msci_japan_index_eur_p_acc_h;Renta variable Asia y países;RV Japón Cap. Grande;
+Fidelity MSCI World Index Fund;IE00BYX5NX33;https://www.finect.com/fondos-inversion/IE00BYX5NX33-Fidelity_msci_world_index_eur_p_acc;Renta variable global;RV Global Cap. Grande Blend;
+Fidelity MSCI World Index Fund (divisa cubierta);IE00BYX5P602;https://www.finect.com/fondos-inversion/IE00BYX5P602-Fidelity_msci_world_index_eur_p_acc_h;Renta variable global;RV Global Cap. Grande Blend;
+Fidelity S&P 500 Index Fund;IE00BYX5MX67;https://www.finect.com/fondos-inversion/IE00BYX5MX67-Fidelity_sp_500_index_eur_p_acc;Renta variable EEUU;RV USA Cap. Grande Blend;
+Fidelity S&P 500 Index Fund (divisa cubierta);IE00BYX5N110;https://www.finect.com/fondos-inversion/IE00BYX5N110-Fidelity_sp_500_index_eur_p_acc_h;Renta variable EEUU;RV USA Cap. Grande Blend;
+Franklin India Fund;LU0231205187;https://www.finect.com/fondos-inversion/LU0231205187-Franklin_india_aacceur;Renta variable Asia y países;RV India;
+Future of Defence UCITS ETF;IE000OJ5TQP4;https://www.finect.com/fondos-inversion/IE000OJ5TQP4-Future_of_defence_etf_acc;Renta variable sectores;RV Sector Materiales Industriales;
+GQG Global UCITS ICAV - GQG Partners US Equity Fund;IE00BN4GWH52;https://www.finect.com/fondos-inversion/IE00BN4GWH52-Gqg_partners_us_equity_q_eur_acc;Renta variable EEUU;RV USA Cap. Grande Blend;
+GQG Partners Emerging Markets Equity Fund;IE00BYW5Q247;https://www.finect.com/fondos-inversion/IE00BYW5Q247-Gqg_partners_emerging_mkts_eq_a_eur_acc;Renta variable emergentes;RV Global Emergente;
+GQG Partners Global Equity Fund;IE00BH480S68;https://www.finect.com/fondos-inversion/IE00BH480S68-Gqg_partners_global_equity_i_eur_acc;Renta variable global;RV Global Cap. Grande Growth;
+GQG Partners Global Equity Fund;IE00BH481053;https://www.finect.com/fondos-inversion/IE00BH481053-Gqg_partners_global_equity_a_eur_acc;Renta variable global;RV Global Cap. Grande Growth;
+Goldman Sachs US Small Cap CORE® Equity Portfolio;LU0234682986;https://www.finect.com/fondos-inversion/LU0234682986-Gs_us_sm_cp_core_eq_e_acc_eur_snap;Renta variable EEUU;RV USA Cap. Pequeña;
+Guinness Asset Management Funds plc - Global Equity Income;IE00BGHQF631;https://www.finect.com/fondos-inversion/IE00BGHQF631-Guinness_global_equity_income_c_eur_acc;Renta variable global dividendo;RV Global Alto Dividendo;
+Guinness Asset Management Funds plc - Global Equity Income;IE00BDGV0290;https://www.finect.com/fondos-inversion/IE00BDGV0290-Guinness_global_equity_income_d_eur_acc;Renta variable global dividendo;RV Global Alto Dividendo;
+HSBC Global Investment Funds - Brazil Equity;LU0551369712;https://www.finect.com/fondos-inversion/LU0551369712-Hsbc_gif_brazil_equity_aceur;Renta variable Asia y países;RV Brasil;
+Heptagon Fund ICAV - Driehaus US Small Cap Equity Fund;IE00BH3Z9Y78;https://www.finect.com/fondos-inversion/IE00BH3Z9Y78-Heptagon_driehaus_us_sm_cp_eq_ae_eur_acc;Renta variable EEUU;RV USA Cap. Pequeña;
+JPMorgan Funds - Europe Small Cap Fund;LU0117859560;https://www.finect.com/fondos-inversion/LU0117859560-Jpm_europe_small_cap_d_acc_eur;Renta variable Europa;RV Europa Cap. Pequeña;
+JPMorgan Funds - Global Focus Fund;LU0210534227;https://www.finect.com/fondos-inversion/LU0210534227-Jpm_global_focus_a_acc_eur;Renta variable global;RV Global Cap. Grande Blend;
+JPMorgan Funds - Global Healthcare Fund;LU0880062913;https://www.finect.com/fondos-inversion/LU0880062913-Jpm_global_healthcare_a_acc_eur;Renta variable sectores;RV Sector Salud;
+Jupiter Global Fund - Jupiter India Select;LU0329070915;https://www.finect.com/fondos-inversion/LU0329070915-Jupiter_india_select_l_eur_acc;Renta variable Asia y países;RV India;
+M&G (Lux) Investment Funds 1 - M&G (Lux) European Strategic Value Fund;LU1797811236;https://www.finect.com/fondos-inversion/LU1797811236-Mg_lux_eurp_strat_val_ci_eur_acc;Renta variable Europa;RV Europa Cap. Grande Value;
+Magallanes European Equity FI;ES0159259011;https://www.finect.com/fondos-inversion/ES0159259011-Magallanes_european_equity_m_fi;Renta variable Europa;RV Europa Cap. Flexible;
+Miralta Narval Europa A FI;ES0173367048;https://www.finect.com/fondos-inversion/ES0173367048-Miralta_narval_a_fi;Renta variable Europa;RV Europa Cap. Grande Blend;
+Nordea 1 - Global Climate and Environment Fund;LU0348926287;https://www.finect.com/fondos-inversion/LU0348926287-Nordea_1__global_climate__envir_bp_eur;Renta variable sectores;RV Sector Ecología;
+Pictet - Clean Energy Transition;LU0280435388;https://www.finect.com/fondos-inversion/LU0280435388-Pictetclean_energy_p_eur;Renta variable sectores;RV Sector Energía Alternativa;
+Pictet-Japan Index;LU0474966750;https://www.finect.com/fondos-inversion/LU0474966750-Pictetjapan_index_p_eur;Renta variable Asia y países;RV Japón Cap. Grande;
+Polar Capital Funds PLC - Polar Capital Healthcare Opportunities Fund;IE00BF12WY77;https://www.finect.com/fondos-inversion/IE00BF12WY77-Polar_capital_healthcare_opports_i_acc;Renta variable sectores;RV Sector Salud;
+Robeco BP Global Premium Equities D EUR;LU0203975437;https://www.finect.com/fondos-inversion/LU0203975437-Robeco_bp_global_premium_eqs_d_eur;Renta variable global;RV Global Cap. Grande Value;
+Robeco QI European Conservative Equities;LU0339661307;https://www.finect.com/fondos-inversion/LU0339661307-Robeco_qi_european_cnsrv_eqs_d_;Renta variable Europa;RV Europa Cap. Grande Blend;
+Robeco Smart Energy;LU2145461757;https://www.finect.com/fondos-inversion/LU2145461757-Robecosam_smart_energy_eqs_d_eur;Renta variable sectores;RV Sector Energía Alternativa;
+T. Rowe Price Funds SICAV - Global Value Equity Fund A (EUR);LU1493953001;https://www.finect.com/fondos-inversion/LU1493953001-T_rowe_price_glb_val_eq_i_usd;Renta variable global;RV Global Cap. Grande Value;
+T. Rowe Price Funds SICAV - US Smaller Companies Equity Fund A (EUR);LU0918140210;https://www.finect.com/fondos-inversion/LU0918140210-T_rowe_price_us_smlr_cm_eq_i_usd;Renta variable EEUU;RV USA Cap. Pequeña;
+Tressis Cartera Eco30 FI;ES0110485010;https://www.finect.com/fondos-inversion/ES0110485010-Tressis_cartera_eco30_r_fi;Renta variable global;RV Global Cap. Grande Value;
+VanEck Defense ETF;IE000YYE6WK5;https://www.finect.com/fondos-inversion/IE000YYE6WK5-Vaneck_defense_etf_a_usd_acc;Renta variable sectores;RV Sector Materiales Industriales;
+VanEck Semiconductor UCITS ETF;IE00BMC38736;https://www.finect.com/fondos-inversion/IE00BMC38736-Vaneck_semiconductor_etf;Renta variable tecnología;RV Sector Tecnología;
+VanEck Uranium and Nuclear Technologies UCITS ETF;IE000M7V94E1;https://www.finect.com/fondos-inversion/IE000M7V94E1-Vaneck_uranium_and_nclr_tchs_etf_a__acc;Renta variable sectores;RV Sector Otros;
+Vanguard Emerging Markets Stock Index Fund;IE0031786142;https://www.finect.com/fondos-inversion/IE0031786142-Vanguard_emerg_mkts_stk_idx_inv_eur_acc;Renta variable emergentes;RV Global Emergente;
+Vanguard Global Small-Cap Index Fund;IE00B42W3S00;https://www.finect.com/fondos-inversion/IE00B42W3S00-Vanguard_glbl_smallcap_idx_inv_eur_acc;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Vanguard Global Small-Cap Index Fund;IE00B42W4L06;https://www.finect.com/fondos-inversion/IE00B42W4L06-Vanguard_glb_smallcp_idx__acc;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+iShares Developed World Index Fund (IE);IE000ZYRH0Q7;https://www.finect.com/fondos-inversion/IE000ZYRH0Q7-Ishares_dev_wld_idx_ie_s_acc_eur;Renta variable global;RV Global Cap. Grande Blend;
+iShares Digital Security UCITS ETF;IE00BG0J4C88;https://www.finect.com/fondos-inversion/IE00BG0J4C88-Ishares_digital_security_etf_usd_acc;Renta variable tecnología;RV Sector Tecnología;
+iShares Emerging Markets Index Fund (IE);IE00BYWYCC39;https://www.finect.com/fondos-inversion/IE00BYWYCC39-Ishares_emergmkts_idx_ie_d_acc_eur;Renta variable emergentes;RV Global Emergente;
+iShares Emerging Markets Index Fund (IE);IE000QAZP7L2;https://www.finect.com/fondos-inversion/IE000QAZP7L2-Ishares_emergmkts_idx_ie_s_acc_eur;Renta variable emergentes;RV Global Emergente;
+iShares Global Aerospace & Defence UCITS ETF;IE000U9ODG19;https://www.finect.com/fondos-inversion/IE000U9ODG19-Ishares_global_arspc__dfnc_etf_usd_acc;Renta variable sectores;RV Sector Materiales Industriales;
+iShares MSCI Brazil UCITS ETF USD (Dist);IE00B0M63516;https://www.finect.com/fondos-inversion/IE00B0M63516-Ishares_msci_brazil_etf_usd_dist;Renta variable Asia y países;RV Brasil;
+iShares V PLC - iShares MSCI World EUR Hedged UCITS ETF (Acc) (divisa cubierta);IE00B441G979;https://www.finect.com/fondos-inversion/IE00B441G979-Ishares_msci_world_eur_hedged_etf_acc;Renta variable global;RV Sector Otros;
+iShares Physical Gold ETC;IE00B4ND3602;;Oro y metales;Materias Primas - Metales Preciosos;EGLN.L
+Berkshire Hathaway;US0846707026;;Acciones;RV Global Cap. Grande Blend;BRYN.DE
+Cash;EUR;;Monetarios;Mercado Monetario EUR;
+GQG Partners Inc.;GQG.AX;;Acciones;Acciones AUD;GQG.AX
+Alphamin Resources Corp.;AFM.V;;Acciones;Acciones CAD;AFM.V
+HydroGraph Clean Power Inc.;HG.CN;;Acciones;Acciones CAD;HG.CN
+H. Lundbeck A/S;HLUN-A.CO;;Acciones;Acciones DKK;HLUN-A.CO
+Amper, SA;AMP.MC;;Acciones;Acciones EUR;AMP.MC
+Enel SpA;ENEL.MI;;Acciones;Acciones EUR;ENEL.MI
+Gestamp Automoción, SA;GEST.MC;;Acciones;Acciones EUR;GEST.MC
+Logista Integral, SA;LOG.MC;;Acciones;Acciones EUR;LOG.MC
+Louis Vuitton, Société Européenne;MC.PA;;Acciones;Acciones EUR;MC.PA
+Nueva Expresión Textil, SA;NXT.MC;;Acciones;Acciones EUR;NXT.MC
+Obrascón Huarte Lain, SA;OHLA.MC;;Acciones;Acciones EUR;OHLA.MC
+Sanlorenzo SpA;SL.MI;;Acciones;Acciones EUR;SL.MI
+SoftBank Group Corp.;SFT.F;;Acciones;Acciones EUR;SFT.F
+Trigano SA;TRI.PA;;Acciones;Acciones EUR;TRI.PA
+Uniper SE;UN0.DE;;Acciones;Acciones EUR;UN0.DE
+Clarkson PLC;CKN.L;;Acciones;Acciones GBp;CKN.L
+International Workplace Group plc;IWG.L;;Acciones;Acciones GBp;IWG.L
+Leverage Shares 5x Long S&P 500 ETP Securities;5SPY.L;;Apalancados e inversos;Acciones GBp;5SPY.L
+Rolls-Royce Holdings plc;RR.L;;Acciones;Acciones GBp;RR.L
+Water Intelligence plc;WATR.L;;Acciones;Acciones GBp;WATR.L
+XIAOMI-W;1810.HK;;Acciones;Acciones HKD;1810.HK
+Tokyo Electron Limited;8035.T;;Acciones;Acciones JPY;8035.T
+Krka, dd;KRK.WA;;Acciones;Acciones PLN;KRK.WA
+Alibaba Group Holding Limited;BABA;;Acciones;Acciones USD;BABA
+Alphabet Inc.;GOOG;;Acciones;Acciones USD;GOOG
+American Airlines Group Inc.;AAL;;Acciones;Acciones USD;AAL
+BYD Company Limited;BYDDY;;Acciones;Acciones USD;BYDDY
+Baidu, Inc.;BIDU;;Acciones;Acciones USD;BIDU
+Banco Macro SA;BMA;;Acciones;Acciones USD;BMA
+Berkshire Hathaway Inc.;BRK-B;;Acciones;Acciones USD;BRK-B
+Borr Drilling Limited;BORR;;Acciones;Acciones USD;BORR
+Burlington Stores, Inc.;BURL;;Acciones;Acciones USD;BURL
+Crocs, Inc.;CROX;;Acciones;Acciones USD;CROX
+DHT Holdings, Inc.;DHT;;Acciones;Acciones USD;DHT
+Destiny Tech100 Inc.;DXYZ;;Acciones;Acciones USD;DXYZ
+Direxion Daily FTSE China Bull 3X Shares;YINN;;Acciones;Acciones USD;YINN
+Geely Automobile Holdings Limited;GELYF;;Acciones;Acciones USD;GELYF
+Grupo Financiero Galicia SA;GGAL;;Acciones;Acciones USD;GGAL
+JD;JD;;Acciones;Acciones USD;JD
+Loma Negra Compañía Industrial Argentina Sociedad ...;LOMA;;Acciones;Acciones USD;LOMA
+MercadoLibre, Inc.;MELI;;Acciones;Acciones USD;MELI
+Molina Healthcare, Inc.;MOH;;Acciones;Acciones USD;MOH
+Monster Beverage Corporation;MNST;;Acciones;Acciones USD;MNST
+NIKE, Inc.;NKE;;Acciones;Acciones USD;NKE
+NextEra Energy, Inc.;NEE;;Acciones;Acciones USD;NEE
+OKLO;OKLO;;Acciones;Acciones USD;OKLO
+Pampa Energía SA;PAM;;Acciones;Acciones USD;PAM
+Perrigo Company plc;PRGO;;Acciones;Acciones USD;PRGO
+SMR;SMR;;Acciones;Acciones USD;SMR
+SONY;SONY;;Acciones;Acciones USD;SONY
+Seabridge Gold Inc.;SA;;Acciones;Acciones USD;SA
+WisdomTree Physical Crypto Altcoins;ALTC.PA;;Acciones;Acciones USD;ALTC.PA
+YPF;YPF;;Acciones;Acciones USD;YPF
+Fidelity Funds - Absolute Return Global Equity Fund Y-PF-Acc-Euro (Euro/USD hedged);LU2210152745;https://www.finect.com/fondos-inversion/LU2210152745-Fidelity_abs_ret_glb_eq_ypfacceur_h;Alternativos;Equity Market Neutral USD;
+Penta Inversión B FI;ES0168997015;https://www.finect.com/fondos-inversion/ES0168997015-Penta_inversion_b_fi;Alternativos;Alt - Market Neutral - RV;
+WisdomTree Physical Bitcoin;GB00BJYDH287;https://www.finect.com/etfs/GB00BJYDH287-Wisdomtree_bitcoin_etc;Cripto;Digital Assets;
+WisdomTree Physical Crypto Altcoins;GB00BMTP1519;https://www.finect.com/etfs/GB00BMTP1519-Wisdomtree_crypto_altcoins;Cripto;Digital Assets;
+WisdomTree Physical Crypto Mega Cap;GB00BMTP1626;https://www.finect.com/etfs/GB00BMTP1626-Wisdomtree_crypto_market;Cripto;Digital Assets;
+BNP Paribas Funds Euro Money Market Classic Capitalisation;LU0083138064;https://www.finect.com/fondos-inversion/LU0083138064-Bnp_paribas_euro_money_market_c_cap;Monetarios;Mercado Monetario EUR;
+Groupama Entreprises NC;FR0010288316;https://www.finect.com/fondos-inversion/FR0010288316-Groupama_entreprises_n;Monetarios;Mercado Monetario Corto Plazo EUR;
+Pictet-Sovereign Short-Term Money Market EUR P;LU0366536711;https://www.finect.com/fondos-inversion/LU0366536711-Pictetsovereign_shortterm_mm_eur_p;Monetarios;Mercado Monetario Corto Plazo EUR;
+Aegon High Yield Global Bond Fund A Acc EUR (Hedged);IE00B296X584;https://www.finect.com/fondos-inversion/IE00B296X584-Aegon_high_yield_global_bd_a_acc_eur_hdg;Renta Fija medio plazo;RF Bonos Alto Rendimiento Global;
+Aegon Strategic Global Income Fund A Acc EUR (Hedged);IE00B296YK09;https://www.finect.com/fondos-inversion/IE00B296YK09-Aegon_strategic_global_bd_a_acc_eur_hdg;Renta Fija medio plazo;RF Flexible Global-USD Cubierto;
+Lazard Credit Opportunities PC EUR;FR0010235507;https://www.finect.com/fondos-inversion/FR0010235507-Lazard_credit_opportunities_pc_eur;Renta Fija medio plazo;RF Flexible EUR;
+SCOR Senior Euro Loans C EUR;FR0011042134;https://www.finect.com/fondos-inversion/FR0011042134-Scor_sustainable_euro_loans_c_eur;Renta Fija medio plazo;RF Otros;
+Vontobel Fund - Credit Opportunities HI (hedged) EUR Cap;LU2416422751;https://www.finect.com/fondos-inversion/LU2416422751-Vontobel_credit_opps_hi_hdg_eur_cap;Renta Fija medio plazo;RF Flexible Global-USD Cubierto;
+Vontobel Fund - Global High Yield Bond B EUR Cap;LU0571066462;https://www.finect.com/fondos-inversion/LU0571066462-Vontobel_global_high_yld_bd_b_eur;Renta Fija medio plazo;RF Bonos Alto Rendimiento Global - EUR Cubierto;
+M&G (Lux) Short Dated Corporate Bond Fund EUR A Acc;LU1670718219;https://www.finect.com/fondos-inversion/LU1670718219-Mg_lux_short_dtd_corp_bd_a_eur_acc;Renta Fija corto plazo;RF Deuda Corporativa Corto Plazo EUR;
+Nordea 1 - Low Duration European Covered Bond Fund BP EUR;LU1694212348;https://www.finect.com/fondos-inversion/LU1694212348-Nordea_1__low_dur_eurp_cov_bd_bp_eur;Renta Fija corto plazo;RF Deuda Corporativa Corto Plazo EUR;
+UBS Renta Fija 0-5 B FI;ES0124880032;https://www.finect.com/fondos-inversion/ES0124880032-Cs_renta_fija_05_b_fi;Renta Fija corto plazo;RF Diversificada Corto Plazo EUR;
+DNB Fund - Technology A EUR (Acc);LU0302296495;https://www.finect.com/fondos-inversion/LU0302296495-Dnb_fund_technology_retail_a;Renta variable tecnología;RV Sector Tecnología;
+Redwheel Next Generation Emerging Markets Equity Fund JA EUR Acc;LU2168044571;https://www.finect.com/fondos-inversion/LU2168044571-Redwheel_next_gen_em_mkts_eq_ja_eur_acc;Renta variable emergentes;RV Global Mercados Frontera;
+Vanguard FTSE All-World UCITS ETF USD Accumulation;IE00BK5BQT80;https://www.finect.com/etfs/IE00BK5BQT80-Vanguard_ftse_allworld_etf_usd_acc;Renta variable global;RV Global Cap. Grande Blend;
+Vanguard U.S. 500 Stock Index Fund EUR Acc;IE0032126645;https://www.finect.com/fondos-inversion/IE0032126645-Vanguard_us_500_stk_idx__acc;Renta variable EEUU;RV USA Cap. Grande Blend;
+iShares Developed World Index Fund (IE) D Acc EUR;IE00BD0NCM55;https://www.finect.com/fondos-inversion/IE00BD0NCM55-Ishares_dev_wld_idx_ie_d_acc_eur;Renta variable global;RV Global Cap. Grande Blend;
+Leverage Shares 3x Long S&P 500 ETP Securities;XS2472197149;https://www.finect.com/etfs/XS2472197149-Leverage_shares_3x_long_us_500_etp_scs;Apalancados e inversos;Trading - Apalancados/Inversos RV;
+WisdomTree S&P 500 3x Daily Short;IE00B8K7KM88;https://www.finect.com/etfs/IE00B8K7KM88-Wisdomtree_sp_500_3x_daily_short;Apalancados e inversos;Trading - Apalancados/Inversos RV;
+Xtrackers S&P 500 2x Leveraged Daily Swap UCITS ETF 1C;LU0411078552;https://www.finect.com/etfs/LU0411078552-Xtrackers_sp_500_2x_lvrgddailyswapetf1c;Apalancados e inversos;Trading - Apalancados/Inversos RV;
+Alken Fund - Small Cap Europe;LU0524465548;https://www.finect.com/fondos-inversion/LU0524465548-Alken_small_cap_europe_a;Renta variable Europa;RV Europa Cap. Pequeña;
+Magallanes Iberian Equity FI;ES0159201013;https://www.finect.com/fondos-inversion/ES0159201013-Magallanes_iberian_equity_m_fi;Renta variable Europa;RV España;
+Hamco Global Value Fund FI;ES0141116030;https://www.finect.com/fondos-inversion/ES0141116030-Hamco_global_value_fund_r_fi;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Cartesio Y FI;ES0182527038;https://www.finect.com/fondos-inversion/ES0182527038-Cartesio_y_fi;Mixtos;Mixtos Flexibles EUR;
+Cartesio Funds Equity;LU1966822444;https://www.finect.com/fondos-inversion/LU1966822444-Cartesio_equity_i;Mixtos;Mixtos Flexibles EUR;
+Sigma Internacional FI;ES0175902008;https://www.finect.com/fondos-inversion/ES0175902008-Sigma_internacional_fi;Renta variable global pequeñas compañías;RV Global Cap. Pequeña;
+Dunas Valor Audaz FI;ES0138494028;https://www.finect.com/fondos-inversion/ES0138494028-Dunas_valor_audaz_r_fi;Alternativos;RV Zona Euro Cap. Grande;
+Cartesio Funds Income;LU1966822956;https://www.finect.com/fondos-inversion/LU1966822956-Cartesio_income_r;Mixtos;Mixtos Defensivos EUR;
+Cobas Renta FI;ES0119207001;https://www.finect.com/fondos-inversion/ES0119207001-Cobas_renta_fi;Mixtos;Mixtos Defensivos EUR;
+Dunas Valor Prudente FI;ES0175437005;https://www.finect.com/fondos-inversion/ES0175437005-Dunas_valor_prudente_r_fi;Alternativos;Alt - Multiestrategia;
+BNY Mellon Global Equity Income Fund;IE00B3V93F27;https://www.finect.com/fondos-inversion/IE00B3V93F27-Bny_mellon_global_equity_inc_eur_a_acc;Renta variable global dividendo;RV Global Alto Dividendo;
+Fidelity Funds - Global Equity Income Fund;LU2813189938;;Renta variable global dividendo;RV Global Alto Dividendo;
+Fidelity Funds - Global Dividend Fund;LU1261431768;https://www.finect.com/fondos-inversion/LU1261431768-Fidelity_global_dividend_aacceur;Renta variable global dividendo;RV Global Alto Dividendo;
+JPMorgan Investment Funds - Global Dividend Fund;LU0329202252;https://www.finect.com/fondos-inversion/LU0329202252-Jpm_global_dividend_a_acc_eur;Renta variable global dividendo;RV Global Alto Dividendo;
+M&G (Lux) Investment Funds 1 - M&G (Lux) Global Dividend Fund;LU1670710075;https://www.finect.com/fondos-inversion/LU1670710075-Mg_lux_glb_dividend_a_eur_acc;Renta variable global dividendo;RV Global Alto Dividendo;
+Algebris UCITS Funds plc - Algebris Financial Equity Fund;IE00BWY56V74;https://www.finect.com/fondos-inversion/IE00BWY56V74-Algebris_financial_equity_r_eur_acc;Renta variable sectores;RV Sector Finanzas;
+Meta Finanzas FI;ES0162382016;https://www.finect.com/fondos-inversion/ES0162382016-Meta_finanzas_a_fi;Renta variable sectores;RV Sector Finanzas;
+Polar Capital Funds PLC - Polar Capital Global Insurance Fund (divisa cubierta);IE00BD3BW158;https://www.finect.com/fondos-inversion/IE00BD3BW158-Polar_capital_global_ins_i_eur_hdg_acc;Renta variable sectores;RV Sector Finanzas;
+Bankinter Finanzas Globales FI;ES0114805031;https://www.finect.com/fondos-inversion/ES0114805031-Bankinter_finanzas_globales_r_fi;Renta variable sectores;RV Sector Finanzas;
+Bindex España Índice FI;ES0114573001;https://www.finect.com/fondos-inversion/ES0114573001-Bindex_espana_indice_fi;Renta variable Europa;RV España;
+Caixabank Master Renta Variable España FI;ES0107439004;https://www.finect.com/fondos-inversion/ES0107439004-Caixabank_master_rv_espana_fi;Renta variable Europa;RV España;
+Okavango Delta FI;ES0167211038;https://www.finect.com/fondos-inversion/ES0167211038-Okavango_delta_a_fi;Renta variable Europa;RV España;
+Unicaja Europa Dividendos FI;ES0181405004;https://www.finect.com/fondos-inversion/ES0181405004-Unifond_europa_dividendos_a_fi;Renta variable Europa;RV Europa Alto Dividendo;
+Mutuafondo Dividendo FIL;ES0175809005;https://www.finect.com/fondos-inversion/ES0175809005-Mutuafondo_dividendo_a_fil;Renta variable Europa;RV Europa Alto Dividendo;
+DPAM B - Equities Europe Dividend;BE0057450265;https://www.finect.com/fondos-inversion/BE0057450265-Dpam_b_equities_europe_div_a_dis;Renta variable Europa;RV Europa Alto Dividendo;
+Kempen (Lux) European High Dividend Fund;LU0427930275;https://www.finect.com/fondos-inversion/LU0427930275-Kempen_lux_european_high_dvd_i;Renta variable Europa;RV Europa Alto Dividendo;
+
+Fundsmith SICAV - Fundsmith Equity Fund;LU0690375182;https://www.finect.com/fondos-inversion/LU0690375182-Fundsmith_equity_t_eur_acc;Renta variable global;RV Global Cap. Grande Growth;
+Lazard Emerging Markets Equity Fund;IE00B77H9381;https://www.finect.com/fondos-inversion/IE00B77H9381-Lazard_emerging_markets_eq_a_dist_eur;Renta variable emergentes;RV Global Emergente;
+Pacific North of South EM All Cap Equity;IE00BM8QS764;https://www.finect.com/fondos-inversion/IE00BM8QS764-Pacific_north_of_south_em_all_cp_eqiacc;Renta variable emergentes;RV Global Emergente;
+Artemis Funds (Lux) - SmartGARP Global Emerging Markets Equity;LU1922101511;https://www.finect.com/fondos-inversion/LU1922101511-Artemis_fdsluxsmartgarp_glblem_eq_busd;Renta variable emergentes;RV Global Emergente;
+Invesco Funds - Invesco Emerging Markets ex-China Equity Fund;LU1775963298;https://www.finect.com/fondos-inversion/LU1775963298-Invesco_pacific_equity_a_eur_ad;Renta variable emergentes;RV Global Emergente;
+AQR UCITS Funds - AQR Emerging Equity Extension UCITS Fund;LU1978636410;https://www.finect.com/fondos-inversion/LU1978636410-Aqr_sust_em_rlx_cstr_eq_ucits_iau1f;Renta variable emergentes;RV Global Emergente;
+Fidelity Active Strategy - FAST - Emerging Markets Fund (divisa cubierta);LU0688698975;https://www.finect.com/fondos-inversion/LU0688698975-Fidelity_fast_emerging_marketsaacceurh;Renta variable emergentes;RV Global Emergente;
+TT Emerging Markets Unconstrained Fund;IE00BW9HGC94;https://www.finect.com/fondos-inversion/IE00BW9HGC94-Tt_emerging_markets_uncons_e2_eur_acc;Renta variable emergentes;RV Global Emergente;
+Robeco Emerging Markets ex China Equities;LU2701588548;https://www.finect.com/fondos-inversion/LU2701588548-Robeco_em_ex_china_eqs_f_eur_acc;Renta variable emergentes;RV Global Emergente;
+Vontobel Fund - mtx Emerging Markets Leaders ex China;LU2601939536;https://www.finect.com/fondos-inversion/LU2601939536-Vontobel_mtx_em_ldrs_ex_chn_n_eur_acc;Renta variable emergentes;RV Global Emergente;
+KBI Funds ICAV - KBI Emerging Markets Equity Fund;IE00B83JN990;https://www.finect.com/fondos-inversion/IE00B83JN990-Kbi_emerging_markets_eq_b_eur;Renta variable emergentes;RV Global Emergente;
+Baillie Gifford Worldwide Emerging Markets Leading Companies Fund;IE00BK5TW610;https://www.finect.com/fondos-inversion/IE00BK5TW610-Baillie_gifford_ww_em_ldgcoms_a_eur_acc;Renta variable emergentes;RV Global Emergente;
+Polar Capital Funds PLC - Polar Capital Global Technology Fund R EUR;IE00B4468526;https://www.finect.com/fondos-inversion/IE00B4468526-Polar_capital_global_tech_r_inc;Renta variable tecnología;RV Sector Tecnología;
+CT (Lux) - Global Technology DE EUR;LU0757431738;https://www.finect.com/fondos-inversion/LU0757431738-Threadneedle_lux_global_tech_du;Renta variable tecnología;RV Sector Tecnología;
+Sycomore Fund SICAV - Sycomore Sustainable Tech;LU2181906426;https://www.finect.com/fondos-inversion/LU2181906426-Sycomore_fund_sustainable_tech_rc_eur;Renta variable tecnología;RV Sector Tecnología;
+Neuberger Next Generation Connectivity Fund;IE00BMCTKC00;https://www.finect.com/fondos-inversion/IE00BMCTKC00-Neuberger_berman_5g_cnnctvty_usd_m_acc;Renta variable tecnología;RV Sector Tecnología;
+Carmignac Portfolio Asia Discovery;LU0336083810;https://www.finect.com/fondos-inversion/LU0336083810-Carmignac_pf_emerg_discv_a_eur_acc;Renta variable Asia y países;RV Asia (ex-Japón) Cap. Peq/Mediana;
+Fidelity Funds - Asian Special Situations Fund;LU0413542167;https://www.finect.com/fondos-inversion/LU0413542167-Fidelity_asian_special_sits_aacceur;Renta variable Asia y países;RV Asia (ex-Japón);
+Robeco Smart Materials;LU2145463613;https://www.finect.com/fondos-inversion/LU2145463613-Robecosam_smart_materials_eqs_d_eur;Renta variable sectores;RV Sector Materiales Industriales;
+Polar Capital Funds PLC - Artificial Intelligence Fund R Acc;IE00BF0GL212;https://www.finect.com/fondos-inversion/IE00BF0GL212-Polar_cptl_atmtn__artfcl_intllgnc_r_acc;Renta variable tecnología;RV Sector Tecnología;
+GAM Star Fund plc - GAM Star Disruptive Growth EUR Acc;IE00B57PQG06;https://www.finect.com/fondos-inversion/IE00B57PQG06-Gam_star_disruptive_gr_eur_acc;Renta variable global;RV Global Cap. Grande Growth;
+Blue Whale Investment Funds ICAV - Blue Whale Growth Fund EUR R;IE00BJM0B969;https://www.finect.com/fondos-inversion/IE00BJM0B969-Blue_whale_growth_eur_r;Renta variable global;RV Global Cap. Grande Growth;
+Gestión Boutique VI Opportunity FI;ES0110407063;https://www.finect.com/fondos-inversion/ES0110407063-Gestion_boutique_vi_value_fi;Renta variable global;RV Global Cap. Flexible;
+Morgan Stanley Investment Funds - US Advantage Fund A (EUR);LU2295319482;https://www.finect.com/fondos-inversion/LU2295319482-Ms_invf_us_advantage_a_eur;Renta variable EEUU;RV USA Cap. Grande Growth;
+MyInvestor Nasdaq 100 FI;ES0165265002;https://www.finect.com/fondos-inversion/ES0165265002-Myinvestor_nasdaq_100_fi;Renta variable tecnología;RV Sector Tecnología;
+Cinvest Multigestión Oricalco FI;ES0107696017;https://www.finect.com/fondos-inversion/ES0107696017-Alcala_multigestion_oricalco_fi;Mixtos;Mixtos Flexibles EUR - Global;
+Fermat UCITS Cat Bond Fund Ordinary EUR Acc;IE0004AT1FA0;https://www.finect.com/fondos-inversion/IE0004AT1FA0-Fermat_ucits_cat_bd_ordinary_eur_acc;Renta Fija medio plazo;RF Otros;
+Sissener SICAV - Sissener Canopus EUR R;LU0694232645;https://www.finect.com/fondos-inversion/LU0694232645-Sissener_canopus_eur_r;Alternativos;Alt - Long/Short RV Global;
+Vanguard Global Stock Index Fund EUR Hedged Acc (divisa cubierta);IE00B03HD316;https://www.finect.com/fondos-inversion/IE00B03HD316-Vanguard_glb_stk_idx__h_acc;Renta variable global;RV Global Cap. Grande Blend;

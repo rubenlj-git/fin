@@ -24,7 +24,7 @@ cripto, oro… en euros o en otra moneda.
    ```
 
 2. **Pon el catálogo y los precios en `datos/`** (abajo se explica cada
-   fichero). La carpeta ya trae un catálogo de ejemplo de 15 fondos.
+   fichero). La carpeta ya trae un catálogo de unos 340 activos.
 
 3. **Genera la web:**
 
@@ -205,8 +205,8 @@ Python al generar la web; la tuya, con el mismo método, en el navegador.
 `herramientas/crear_ejemplo.py` crea el catálogo de 15 fondos, las 5 carteras
 modelo y la cartera ficticia de 10.000 € de `ejemplo/cartera.csv` (9.000 € el
 02/01/2023 en ocho fondos y 1.000 € más el 03/06/2024), a los precios reales
-de esas fechas. **Sobrescribe `datos/fondos.csv` y `datos/carteras_modelo.csv`**:
-no lo ejecutes sobre tu propio catálogo.
+de esas fechas. `datos/fondos.csv` y `datos/carteras_modelo.csv` sólo los
+escribe si no existen (con `--forzar`, los reescribe).
 
 ---
 

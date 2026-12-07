@@ -12,10 +12,11 @@ La historia ficticia:
   · 03/06/2024  se añaden 500 € más al fondo global y 500 € a un fondo de
                 tecnología nuevo. Total invertido: 10.000 €.
 
-¡Ojo! Reescribe datos/fondos.csv y datos/carteras_modelo.csv: no lo ejecutes
-sobre tu propio catálogo.
+datos/fondos.csv y datos/carteras_modelo.csv sólo se escriben si no existen, para
+no pisar un catálogo propio. Con --forzar se reescriben.
 """
 
+import argparse
 from pathlib import Path
 
 import pandas as pd
@@ -62,7 +63,13 @@ MODELOS = {
 }
 
 
-def escribir(df: pd.DataFrame, ruta: Path) -> None:
+FORZAR = False
+
+
+def escribir(df: pd.DataFrame, ruta: Path, proteger: bool = False) -> None:
+    if proteger and ruta.exists() and not FORZAR:
+        print(f"  {ruta.relative_to(RAIZ)}  ya existe: no se toca (--forzar para reescribirlo)")
+        return
     ruta.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(ruta, sep=";", index=False, encoding="utf-8-sig")
     print(f"  {ruta.relative_to(RAIZ)}  ({len(df)} filas)")
@@ -76,7 +83,7 @@ def main() -> None:
     nombres = {i: n for i, n, _ in CATALOGO}
 
     print("Creando la cartera de ejemplo:")
-    escribir(pd.DataFrame(CATALOGO, columns=["isin", "nombre_fondo", "categoria"]), DATOS / "fondos.csv")
+    escribir(pd.DataFrame(CATALOGO, columns=["isin", "nombre_fondo", "categoria"]), DATOS / "fondos.csv", proteger=True)
 
     # Las compras, acumuladas fecha a fecha: participaciones y coste medio.
     posiciones = {}                                     # isin -> [participaciones, coste total]
@@ -95,11 +102,15 @@ def main() -> None:
     filas = []
     for isin in sorted({i for m in MODELOS.values() for i in m}, key=list(nombres).index):
         filas.append({"isin": isin, "nombre": nombres[isin], **{m: w.get(isin) for m, w in MODELOS.items()}})
-    escribir(pd.DataFrame(filas), DATOS / "carteras_modelo.csv")
+    escribir(pd.DataFrame(filas), DATOS / "carteras_modelo.csv", proteger=True)
 
     total = sum(c for _, c in posiciones.values())
     print(f"Invertido en total: {total:,.0f} €".replace(",", "."))
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Crea la cartera de ejemplo.")
+    ap.add_argument("--forzar", action="store_true",
+                    help="reescribe datos/fondos.csv y datos/carteras_modelo.csv aunque existan")
+    FORZAR = ap.parse_args().forzar
     main()
