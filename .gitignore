@@ -1,0 +1,11 @@
+# Lo que se genera: se vuelve a crear con python informe.py
+Investia.html
+publicar/
+__pycache__/
+*.pyc
+
+# Copia de seguridad del informe original, antes de generalizarlo
+_original/
+
+# Configuración local de Claude Code
+.claude/

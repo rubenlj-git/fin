@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Investia</title>
+<style>
+:root{
+  /* El verde azulado de la casa. Los grises llevan una pizca de ese mismo
+     tono en vez de ser neutros: así el conjunto se lee como una paleta y no
+     como colores sueltos sobre gris de sistema. */
+  --teal:#2F5D62; --teal-osc:#234a4e; --teal-claro:#e8f1f0;
+  --tinta:#0f1a1b; --tinta-2:#46595a; --tinta-3:#7c8f8f;
+  --fondo:#fbfcfc; --papel:#fff; --gris:#eef3f2;
+  --linea:#dde5e4; --linea-2:#cdd9d8;
+  --pos:#14804a; --pos-osc:#0e6139; --neg:#a4231b; --neg-osc:#7f1b15;
+  --sobre-teal:#fff;                       /* texto encima del verde */
+  --fila-par:#f6faf9;                      /* cebra de las tablas */
+  --linea-celda:#f0f0f0;
+  --degradado:linear-gradient(180deg,#f4f9f8,#fbfdfc);
+  --sombra:0 1px 2px rgba(15,26,27,.04);
+  --velo:rgba(15,26,27,.45);               /* fondo del modal */
+  --r:8px;
+}
+
+/* El mismo esqueleto con los papeles cambiados. Se aplica por atributo en
+   <html>, que lo pone el JS antes de pintar nada para que no haya destello. */
+html[data-tema="oscuro"]{
+  --teal:#6fb3a8; --teal-osc:#8ac9be; --teal-claro:#1b2b2a;
+  --tinta:#e6eeed; --tinta-2:#a5b8b7; --tinta-3:#78908e;
+  --fondo:#0e1414; --papel:#161f1f; --gris:#1c2726;
+  --linea:#2a3736; --linea-2:#374544;
+  --pos:#3fbf7f; --pos-osc:#63d99c; --neg:#e0655c; --neg-osc:#ff8a82;
+  --sobre-teal:#0e1414;
+  --fila-par:#1a2423;
+  --linea-celda:#232f2e;
+  --degradado:linear-gradient(180deg,#182322,#131c1c);
+  --sombra:0 1px 2px rgba(0,0,0,.3);
+  --velo:rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--fondo); color:var(--tinta);
+  /* La tipografía del sistema: se ve nativa en Windows, Android e iOS y no
+     necesita descargar nada, que es imprescindible sin conexión. */
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.5;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* ---------- cabecera ---------- */
+header{
+  position:sticky; top:0; z-index:30; background:var(--fondo);
+  backdrop-filter:saturate(1.4) blur(6px);
+  border-bottom:1px solid var(--linea); padding:10px 12px;
+}
+/* Una sola línea: la fecha, las pestañas y, a la derecha, buscador y tema.
+   En pantallas estrechas las pestañas bajan a su propia línea. */
+.barra{display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; max-width:1400px; margin:0 auto}
+.barra .act{flex:0 0 auto; font-size:.72rem; line-height:1.3; color:var(--tinta-3); white-space:nowrap}
+.barra .util{flex:0 0 auto; display:flex; align-items:center; gap:6px; margin-left:auto}
+.barra nav{margin:0 auto}
+@media (max-width:900px){
+  .barra nav{order:3; flex-basis:100%; margin:0}
+}
+#tema, #mi-cartera, #actualizar, #descargar{
+  font:inherit; font-size:1rem; line-height:1; padding:7px 9px; cursor:pointer;
+  border:1px solid var(--linea); border-radius:9px; background:var(--gris); color:var(--teal);
+  transition:background .15s, border-color .15s;
+}
+#tema:hover, #mi-cartera:hover, #actualizar:hover, #descargar:hover{background:var(--papel); border-color:var(--linea-2)}
+#mi-cartera svg, #actualizar svg, #descargar svg{display:block}
+#mi-cartera{display:inline-flex; align-items:center; gap:6px; font-size:.82rem; font-weight:700; white-space:nowrap}
+#mi-cartera.cargada{background:var(--teal-claro)}
+@media (max-width:520px){#mi-cartera span{display:none}}
+#actualizar, #descargar{display:inline-block; text-decoration:none}
+/* La pantalla para subir la cartera. */
+.subir{border:2px dashed var(--linea-2); border-radius:14px; padding:22px 20px; margin:14px 0; background:var(--gris)}
+.subir.encima{border-color:var(--teal); background:var(--teal-claro)}
+.subir h2{margin-top:0}
+.subir .botones{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 6px}
+.boton{font:inherit; font-weight:700; font-size:.9rem; padding:9px 14px; border-radius:9px; cursor:pointer;
+  border:1px solid var(--teal); background:var(--teal); color:#fff; text-decoration:none}
+.boton.sec{background:var(--papel); color:var(--teal)}
+.boton:hover{filter:brightness(1.08)}
+.aviso-carga{border-left:4px solid var(--neg); background:var(--gris); padding:8px 12px; border-radius:6px; margin:10px 0; font-size:.86rem}
+.aviso-carga.ok{border-left-color:var(--pos)}
+.formato td, .formato th{font-family:ui-monospace, Consolas, monospace; font-size:.8rem}
+.buscador{position:relative}
+.buscador input{
+  font:inherit; font-size:.8rem; width:170px; padding:7px 11px;
+  border:1px solid var(--linea); border-radius:9px;
+  background:var(--papel); color:var(--tinta);
+  transition:border-color .15s, box-shadow .15s;
+}
+.buscador input:focus{outline:none; border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-claro)}
+.buscador input::placeholder{color:var(--tinta-3)}
+.buscador ul{
+  position:absolute; right:0; top:calc(100% + 4px); z-index:40; margin:0; padding:4px;
+  list-style:none; width:min(320px,80vw); max-height:min(60vh,340px); overflow:auto;
+  background:var(--papel); border:1px solid var(--linea-2); border-radius:var(--r);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+.buscador li{
+  padding:7px 9px; border-radius:6px; cursor:pointer; font-size:.8rem; line-height:1.25;
+}
+.buscador li:hover,.buscador li[aria-selected="true"]{background:var(--teal-claro)}
+.buscador li b{display:block; font-weight:700}
+.buscador li span{font-size:.72rem; color:var(--tinta-3)}
+.buscador li .mio{font-style:normal; color:var(--teal); font-weight:700}
+.buscador li.titulo{font-size:.7rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--tinta-3); cursor:default; padding:6px 9px 3px}
+.buscador li.titulo:hover{background:none}
+@media (max-width:520px){ .buscador input{width:120px} }
+
+/* Las cuatro pestañas no caben en un móvil. La barra desplaza, pero con el
+   scrollbar oculto nada delata que a los lados queda más: de ahí el
+   desvanecido, que sólo se enciende por el lado en el que hay algo. */
+nav{display:flex; gap:4px; overflow-x:auto; padding:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  background:var(--gris); border:1px solid var(--linea); border-radius:12px}
+nav::-webkit-scrollbar{display:none}
+nav.mas-izq{mask-image:linear-gradient(to right,transparent,#000 22px)}
+nav.mas-der{mask-image:linear-gradient(to left,transparent,#000 22px)}
+nav.mas-izq.mas-der{mask-image:linear-gradient(to right,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+nav button{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:7px;
+  font:inherit; font-size:.84rem; font-weight:700; letter-spacing:.005em;
+  padding:8px 15px; border-radius:9px; border:0;
+  background:transparent; color:var(--tinta-2); cursor:pointer; white-space:nowrap;
+  transition:background .15s, color .15s, box-shadow .15s;
+}
+nav button svg{width:16px; height:16px; flex:0 0 auto; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.85}
+nav button:hover{background:var(--papel); color:var(--teal)}
+nav button[aria-selected="true"]{
+  background:linear-gradient(180deg, var(--teal), var(--teal-osc)); color:var(--sobre-teal);
+  box-shadow:0 1px 2px rgba(0,0,0,.12), 0 3px 10px -2px rgba(47,93,98,.45);
+}
+nav button[aria-selected="true"] svg{opacity:1}
+/* En el móvil, sin iconos, para que quepan las cuatro sin desplazar. */
+@media (max-width:480px){
+  nav{gap:2px; padding:3px}
+  nav button{padding:8px 10px; font-size:.8rem; flex:1 1 auto; justify-content:center}
+  nav button svg{display:none}
+}
+nav button:focus-visible{outline:2px solid var(--teal); outline-offset:2px}
+
+main{padding:14px 12px 60px; max-width:1400px; margin:0 auto}
+section[hidden]{display:none}
+
+h2{font-size:1.1rem; margin:26px 0 10px; color:var(--tinta)}
+h2:first-child{margin-top:4px}
+h3{font-size:.95rem; margin:18px 0 8px; color:var(--tinta-2)}
+p.nota{font-size:.8rem; color:var(--tinta-2); margin:6px 0 12px}
+
+/* ---------- selectores ---------- */
+.sel{display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 12px}
+.sel > span{width:100%; font-size:.75rem; font-weight:700; color:var(--tinta-2); margin-bottom:2px}
+.sel button{
+  font:inherit; font-size:.78rem; font-weight:700; padding:6px 11px;
+  border-radius:6px; border:1px solid var(--linea); background:var(--gris);
+  color:var(--teal); cursor:pointer;
+}
+.sel button[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:var(--sobre-teal)}
+.chk{display:inline-flex; align-items:center; gap:6px; font-size:.8rem; font-weight:700; color:var(--tinta-2); cursor:pointer}
+.chk input{width:16px; height:16px; accent-color:var(--teal)}
+
+/* ---------- tarjetas ---------- */
+.tarjetas{display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr))}
+.tarjetas.p4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tarjeta{
+  min-width:0; padding:10px 12px; border:1px solid var(--linea);
+  border-left:3px solid var(--tinta-3); border-radius:var(--r);
+  background:var(--papel); box-shadow:var(--sombra);
+}
+.tarjeta .et{display:block; font-size:.7rem; font-weight:700; color:var(--tinta-2); line-height:1.2}
+.tarjeta .vl{display:block; font-size:1.05rem; font-weight:800; margin-top:6px; line-height:1.1; overflow-wrap:anywhere}
+.t-acc{border-left-color:var(--teal)}
+.t-pos{border-left-color:var(--pos)} .t-pos .vl{color:var(--pos-osc)}
+.t-neg{border-left-color:var(--neg)} .t-neg .vl{color:var(--neg-osc)}
+.panel{background:var(--degradado); border:1px solid var(--linea); border-radius:var(--r); padding:10px; margin-bottom:16px}
+.panel .tarjetas + .tarjetas{margin-top:8px}
+
+/* ---------- panel de cabecera ---------- */
+.resumen{
+  background:var(--degradado);
+  border:1px solid var(--linea); border-radius:var(--r);
+  padding:14px; margin-bottom:16px;
+}
+.resumen .hero{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px}
+.resumen .et{
+  display:block; width:100%; font-size:.7rem; font-weight:700; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--tinta-3); margin-bottom:2px;
+}
+.resumen .n-fondos{display:inline-block; margin-left:8px; padding:1px 8px; border-radius:99px;
+  border:1px solid var(--linea-2); background:var(--papel); color:var(--tinta-2);
+  letter-spacing:.02em; text-transform:none; font-weight:700}
+.resumen .cifra{font-size:clamp(1.9rem, 1.3rem + 2.6vw, 2.7rem); font-weight:800; line-height:1; letter-spacing:-.02em}
+.resumen .delta{font-size:1rem; font-weight:700}
+.resumen .delta.pos{color:var(--pos-osc)}
+.resumen .delta.neg{color:var(--neg-osc)}
+.resumen .dia{font-size:.85rem; color:var(--tinta-2); padding:3px 9px; border-radius:6px;
+  border:1px solid var(--linea); background:var(--papel)}
+.resumen .dia.pos b{color:var(--pos-osc)}
+.resumen .dia.neg b{color:var(--neg-osc)}
+.resumen .pie{
+  display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:10px;
+  padding-top:10px; border-top:1px solid var(--linea);
+  font-size:.8rem; color:var(--tinta-2);
+}
+.resumen .pie b{color:var(--tinta); font-weight:700}
+.resumen .pie b.neg{color:var(--neg-osc)}
+/* El importe en euros, aparte del porcentaje y como una pastilla */
+.resumen .pie b.pastilla{margin-left:10px; padding:2px 10px; border-radius:999px; background:var(--gris)}
+.resumen .pie b.pastilla.neg{background:color-mix(in srgb, var(--neg) 14%, transparent)}
+
+/* Rentabilidad y volatilidad por plazo */
+.metricas{margin-top:12px; overflow-x:auto; border:1px solid var(--linea); border-radius:var(--r)}
+.m-rejilla{display:grid; gap:1px; background:var(--linea)}
+.m-rejilla > span{background:var(--papel); padding:7px 2px; text-align:center; white-space:nowrap; min-width:0}
+.m-p{font-size:.68rem; font-weight:700; color:var(--tinta-3); letter-spacing:.04em}
+.m-et{font-size:.72rem; font-weight:700; color:var(--tinta-2); text-align:left !important; padding-left:8px !important}
+.m-v{font-size:.82rem; font-weight:800}
+.m-v.pos{color:var(--pos-osc)}
+.m-v.neg{color:var(--neg-osc)}
+@media (min-width:700px){ .m-v{font-size:1.1rem} .m-et{font-size:.76rem; padding-left:10px !important} }
+@media (max-width:359px){ .m-v{font-size:.7rem} .m-et{font-size:.62rem; padding-left:4px !important} .m-p{font-size:.6rem} .m-rejilla > span{padding:6px 0} }
+
+/* ---------- tablas ---------- */
+.tabla-wrap{overflow-x:auto; border:1px solid var(--linea); border-radius:var(--r); margin-bottom:14px; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; font-size:.78rem; background:var(--papel)}
+thead th{
+  background:var(--teal); color:var(--sobre-teal); font-weight:700; text-align:right;
+  padding:7px 9px; white-space:nowrap; position:sticky; top:0; z-index:2;
+}
+thead th:first-child{text-align:left; left:0; z-index:3}
+tbody td{padding:6px 9px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--linea-celda)}
+tbody td:first-child{text-align:left; white-space:normal; min-width:150px; position:sticky; left:0; background:inherit}
+tbody tr{background:var(--papel)}
+tbody tr:nth-child(even){background:var(--fila-par)}
+tbody tr:last-child td{border-bottom:none}
+td.num{font-variant-numeric:tabular-nums}
+/* El color identifica el fondo comparado; de que se lea se encarga el tema.
+   Sobre la cabecera teal ningún tono llega a 3:1 —es imposible: los dos teales
+   están en extremos opuestos de luminancia— así que el punto lleva un anillo
+   en --sobre-teal, que sí contrasta 7,3:1 con ella. */
+.punto{
+  display:inline-block; width:9px; height:9px; border-radius:50%;
+  margin-right:6px; vertical-align:baseline; flex:0 0 auto;
+}
+thead .punto{box-shadow:0 0 0 1px var(--sobre-teal)}
+.chip{
+  display:inline-flex; align-items:center; font-size:.78rem; font-weight:700;
+  padding:4px 10px; border-radius:99px;
+  background:var(--gris); color:var(--tinta); border:1px solid var(--linea);
+}
+.chip button{all:unset; cursor:pointer; font-weight:900; margin-left:6px; color:var(--tinta-2)}
+.chip button:hover{color:var(--neg-osc)}
+.chip button:focus-visible{outline:2px solid var(--teal); outline-offset:2px; border-radius:50%}
+
+.barra{position:relative}
+.barra i{position:absolute; left:0; top:0; bottom:0; background:rgba(47,93,98,.16); z-index:0}
+.barra span{position:relative; z-index:1}
+
+table.ordenable thead th{cursor:pointer; user-select:none; -webkit-user-select:none}
+table.ordenable thead th:hover{background:var(--teal-osc)}
+table.ordenable thead th i{font-style:normal; opacity:.35; margin-left:5px; font-size:.85em}
+table.ordenable thead th i::after{content:"\2195"}
+table.ordenable thead th.asc i{opacity:1}
+table.ordenable thead th.asc i::after{content:"\2191"}
+table.ordenable thead th.desc i{opacity:1}
+table.ordenable thead th.desc i::after{content:"\2193"}
+
+/* ---------- gráficos ---------- */
+.graf{width:100%; margin-bottom:14px}
+.vacio{padding:14px; background:var(--gris); border:1px solid var(--linea); border-radius:var(--r); font-size:.85rem; color:var(--tinta-2); margin-bottom:14px}
+
+/* ---------- rejilla ---------- */
+.rejilla{display:grid; gap:12px; grid-template-columns:1fr}
+/* Sin esto, un hijo con contenido ancho —un gráfico de Plotly con nombres de
+   fondo largos— ensancha su columna y saca la página por la derecha en el móvil. */
+.rejilla > *{min-width:0}
+.bloque-cartera{border:1px solid var(--linea); border-radius:var(--r); padding:12px; margin-bottom:18px}
+.bloque-cartera > h3{margin-top:0}
+
+/* ---------- índice ---------- */
+.toc{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 16px}
+.toc a{
+  font-size:.75rem; color:var(--teal); background:var(--gris); border:1px solid var(--linea);
+  border-radius:6px; padding:5px 10px; text-decoration:none; font-weight:700;
+}
+.ancla{scroll-margin-top:calc(var(--cab,110px) + 60px)}
+
+/* ---------- filtros fijos de Análisis ---------- */
+.filtros{
+  position:sticky; top:var(--cab,100px); z-index:25;
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px;
+  background:var(--fondo); padding:8px 0; margin:-6px 0 12px;
+  border-bottom:1px solid var(--linea);
+}
+/* Cuatro desplegables: en el móvil, dos líneas. */
+.filtros label{display:inline-flex; align-items:center; gap:6px; min-width:0; font-size:.75rem; font-weight:700; color:var(--tinta-2)}
+.filtros select{
+  font:inherit; font-size:.82rem; font-weight:700; padding:6px 8px; min-width:0; text-overflow:ellipsis;
+  border:1px solid var(--linea); border-radius:6px; background:var(--gris); color:var(--teal);
+}
+html{scroll-behavior:smooth}
+
+/* ---------- escritorio ---------- */
+@media (min-width:700px){
+  body{font-size:16px}
+  header{padding:10px 20px}
+  main{padding:18px 20px 80px}
+  h2{font-size:1.4rem}
+  h3{font-size:1.1rem}
+  .tarjetas{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tarjetas.p3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tarjetas.p7{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .tarjeta .vl{font-size:1.4rem}
+  table{font-size:.85rem}
+  .rejilla.c2{grid-template-columns:1.35fr 1fr}
+  .rejilla.c3{grid-template-columns:repeat(3,1fr)}
+}
+/* ---------- ficha de fondo ---------- */
+.velo{
+  position:fixed; inset:0; z-index:50; background:var(--velo);
+  display:flex; align-items:flex-start; justify-content:center;
+  padding:16px; overflow:auto; -webkit-overflow-scrolling:touch;
+}
+.velo[hidden]{display:none}
+.ficha{
+  background:var(--fondo); border:1px solid var(--linea-2); border-radius:12px;
+  width:min(760px,100%); margin:auto; padding:16px; box-shadow:0 12px 40px rgba(0,0,0,.3);
+}
+.ficha .cab{display:flex; align-items:flex-start; gap:12px; margin-bottom:4px}
+.ficha .cab h2{margin:0; flex:1; font-size:1.05rem; line-height:1.3}
+.ficha .cerrar{
+  font:inherit; font-size:1.2rem; line-height:1; padding:4px 10px; cursor:pointer;
+  border:1px solid var(--linea); border-radius:6px; background:var(--gris); color:var(--tinta-2);
+}
+.nota-bloques{display:grid; gap:6px; margin:8px 0 12px}
+.nota-bloques .nb{display:grid; grid-template-columns:minmax(120px, 40%) 1fr 34px; align-items:center; gap:10px; font-size:.82rem}
+.nota-bloques .nb em{font-style:normal; color:var(--tinta-3); font-size:.72rem}
+.nota-bloques .nb i{display:block; height:8px; border-radius:4px; background:var(--gris); overflow:hidden}
+.nota-bloques .nb i b{display:block; height:100%; border-radius:4px}
+.nota-bloques .nb strong{text-align:right}
+.aviso-ico{display:inline-block; width:1.3em; color:var(--teal); font-weight:700}
+.ficha .sub{font-size:.78rem; color:var(--tinta-3); margin:0 0 12px}
+a.fondo{color:var(--teal); text-decoration:none; border-bottom:1px dotted var(--linea-2); cursor:pointer}
+.tipo{display:inline-block; font-size:.62rem; font-weight:700; letter-spacing:.04em; line-height:1;
+  padding:2px 5px; margin-left:4px; border-radius:4px; vertical-align:1px;
+  color:var(--tinta-2); border:1px solid var(--linea-2); background:var(--gris)}
+
+/* ---------- buscador del comparador ---------- */
+.cmp-busca{position:relative; margin-bottom:8px}
+.cmp-busca input{
+  font:inherit; font-size:.85rem; width:100%; padding:7px 10px; box-sizing:border-box;
+  border:1px solid var(--linea); border-radius:6px;
+  background:var(--papel); color:var(--tinta);
+}
+.cmp-busca input::placeholder{color:var(--tinta-3)}
+.cmp-busca ul{
+  position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20;
+  margin:0; padding:4px; list-style:none; max-height:min(50vh,300px); overflow:auto;
+  background:var(--papel); border:1px solid var(--linea-2); border-radius:var(--r);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+.cmp-busca li{padding:7px 9px; border-radius:6px; cursor:pointer; font-size:.8rem; line-height:1.25}
+.cmp-busca li:hover{background:var(--teal-claro)}
+.cmp-busca li span{display:block; font-size:.72rem; color:var(--tinta-3)}
+
+/* ---------- desplegable ---------- */
+details.plegable{border:1px solid var(--linea); border-radius:var(--r); margin-bottom:14px}
+details.plegable > summary{
+  cursor:pointer; list-style:none; padding:11px 13px;
+  font-size:1.1rem; font-weight:700; color:var(--tinta); background:var(--gris);
+  border-radius:var(--r); user-select:none; -webkit-user-select:none;
+}
+details.plegable > summary::-webkit-details-marker{display:none}
+details.plegable > summary::after{content:"  ▾"; color:var(--tinta-3); font-size:.85em}
+details.plegable[open] > summary{border-bottom:1px solid var(--linea); border-radius:var(--r) var(--r) 0 0}
+details.plegable[open] > summary::after{content:"  ▴"}
+details.plegable > div{padding:12px 13px 2px}
+details.plegable .nota{margin-top:0}
+/* Cuando hay varios seguidos, el título grande pesa demasiado. */
+details.plegable.menor{margin-bottom:8px}
+details.plegable.menor > summary{font-size:.92rem; padding:9px 12px}
+@media (min-width:700px){ details.plegable > summary{font-size:1.4rem} }
+@media (min-width:700px){ details.plegable.menor > summary{font-size:1rem} }
+
+/* ---------- volver arriba ---------- */
+#arriba{
+  position:fixed; right:14px; z-index:45;
+  bottom:calc(14px + env(safe-area-inset-bottom));
+  width:44px; height:44px; border-radius:50%;
+  border:1px solid var(--linea-2); background:var(--papel); color:var(--teal);
+  font:inherit; font-size:1.1rem; line-height:1; cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+  opacity:0; visibility:hidden; transition:opacity .18s, visibility .18s;
+}
+#arriba.visible{opacity:1; visibility:visible}
+#arriba:hover{background:var(--gris)}
+a.fondo:hover{border-bottom-style:solid}
+
+@media print{nav,header{position:static} .graf{break-inside:avoid} .velo{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barra">
+    <span class="act" id="cab-act"></span>
+    <nav id="tabs" role="tablist"></nav>
+    <div class="util">
+      <div class="buscador">
+        <input id="buscar" type="search" placeholder="Buscar fondo…  /"
+               role="combobox" aria-autocomplete="list" aria-controls="buscar-lista" aria-expanded="false"
+               title="Nombre o ISIN, sin preocuparte de acentos. Atajo: tecla /"
+               autocomplete="off" aria-label="Buscar un fondo por nombre o ISIN">
+        <ul id="buscar-lista" role="listbox" hidden></ul>
+      </div>
+      <button id="mi-cartera" type="button" title="Sube tu cartera (CSV): se calcula en tu navegador y no sale de él"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Subir cartera</span></button>
+      <input id="fichero-cartera" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+      <a id="actualizar" target="_blank" rel="noopener"
+         title="Actualizar: abre el enlace para generar un informe nuevo"
+         aria-label="Actualizar: abre el enlace para generar un informe nuevo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></a>
+      <a id="descargar" target="_blank" rel="noopener"
+         title="Descargar el último informe publicado"
+         aria-label="Descargar el último informe publicado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></a>
+      <button id="tema" type="button" title="Cambiar entre claro y oscuro"
+              aria-label="Cambiar entre claro y oscuro"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="tab-cartera" role="tabpanel" aria-labelledby="btn-cartera"></section>
+  <section id="tab-novedades" role="tabpanel" aria-labelledby="btn-novedades" hidden></section>
+  <section id="tab-analisis" role="tabpanel" aria-labelledby="btn-analisis" hidden></section>
+  <section id="tab-backtest" role="tabpanel" aria-labelledby="btn-backtest" hidden></section>
+</main>
+
+<button id="arriba" type="button" title="Volver arriba" aria-label="Volver arriba">&uarr;</button>
+
+<div class="velo" id="ficha-velo" hidden>
+  <div class="ficha" role="dialog" aria-modal="true" aria-labelledby="ficha-nombre">
+    <div class="cab">
+      <h2 id="ficha-nombre"></h2>
+      <button class="cerrar" id="ficha-cerrar" type="button" aria-label="Cerrar">&times;</button>
+    </div>
+    <p class="sub" id="ficha-sub"></p>
+    <div id="ficha-cuerpo"></div>
+  </div>
+</div>
+
+<script>
+/* Antes que nada: si hay tema guardado o el sistema pide oscuro, se marca ya. */
+(function(){
+  var t = null;
+  try { t = localStorage.getItem("investia-tema"); } catch(e){}
+  if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+  document.documentElement.dataset.tema = t;
+})();
+</script>
+<script>/*__PLOTLY__*/</script>
+<script>const D = /*__PAYLOAD__*/;</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

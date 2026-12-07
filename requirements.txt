@@ -1,0 +1,7 @@
+# pandas se fija a la 2.x: con la 3, astype(str) deja de convertir los NaN en "nan".
+pandas>=2.2,<3
+numpy>=1.26,<3
+plotly>=5.20,<7
+# Sólo para herramientas/actualizar_precios.py (descarga de precios).
+requests>=2.31,<3
+yfinance>=0.2

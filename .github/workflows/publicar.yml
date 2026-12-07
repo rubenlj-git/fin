@@ -1,0 +1,64 @@
+# Genera la web y la publica en GitHub Pages.
+#
+# La web no lleva ninguna cartera (cada usuario sube la suya en el navegador),
+# así que no hace falta contraseña. Antes de activarlo:
+#   Settings > Pages > Source: "GitHub Actions".
+#
+# Se ejecuta al subir cambios, a mano (pestaña Actions) y cada día laborable.
+# La ejecución diaria sólo tiene sentido cuando haya un paso que actualice los
+# precios (herramientas/actualizar_precios.py); mientras no exista, regenera el
+# la web con los precios que haya en el repositorio.
+
+name: Publicar la web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "30 20 * * 1-5"      # 20:30 UTC, cuando ya han salido los valores liquidativos del día
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Actualizar precios
+        if: hashFiles('herramientas/actualizar_precios.py') != ''
+        run: python herramientas/actualizar_precios.py
+
+      - name: Generar la web
+        run: python informe.py -s publicar
+
+      - name: Preparar la web
+        run: |
+          mv publicar/Investia.html publicar/index.html
+          touch publicar/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publicar
+
+      - id: despliegue
+        uses: actions/deploy-pages@v4

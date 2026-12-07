@@ -1,0 +1,234 @@
+# Investia — web de análisis de fondos y carteras
+
+Genera **un solo fichero HTML** con un catálogo de activos y sus precios:
+análisis de cada uno frente a su categoría, últimos valores liquidativos,
+carteras modelo y un simulador. Se abre sin internet, también en el móvil, y
+se puede publicar tal cual en GitHub Pages.
+
+La web **no lleva la cartera de nadie**. Cada persona pulsa **«Subir cartera»**,
+elige un CSV con sus posiciones y la web la calcula **en su navegador**: el
+fichero no se envía a ningún sitio. Se recuerda en ese navegador para la
+próxima vez, y el botón «Quitar» la borra.
+
+Sirve para **cualquier activo con un precio diario**: fondos, ETF, acciones,
+cripto, oro… en euros o en otra moneda.
+
+---
+
+## Empezar en 3 pasos
+
+1. **Instala Python 3.10 o superior** y las librerías:
+
+   ```
+   pip install -r requirements.txt
+   ```
+
+2. **Pon el catálogo y los precios en `datos/`** (abajo se explica cada
+   fichero). La carpeta ya trae un catálogo de ejemplo de 15 fondos.
+
+3. **Genera la web:**
+
+   ```
+   python informe.py
+   ```
+
+   Crea `Investia.html`. Ábrelo con el navegador y, en «Mi cartera», pulsa
+   **«Probar con la cartera de ejemplo»** para ver una cartera ficticia de
+   10.000 €, o sube la tuya.
+
+   - Con una copia en otra carpeta (Drive, Dropbox…): `python informe.py -s "D:/Drive"`
+
+---
+
+## Para quien usa la web: el CSV de la cartera
+
+Una fila por activo. Se puede hacer con Excel, LibreOffice o Google Sheets
+(*Archivo > Guardar como > CSV*); en «Mi cartera» hay un botón para
+**descargar una plantilla**.
+
+```
+isin;participaciones;coste_medio;nombre
+IE00B03HD191;98,302;35,6046;Vanguard Global Stock Index
+LU0113257694;38,99;20,52;Schroder Euro Corporate Bond
+EUR;1500;1;Liquidez
+```
+
+- **isin** (obligatorio): el identificador del activo. Tiene que estar en el
+  catálogo de la web: se comprueba con el buscador de la cabecera.
+- **participaciones** (obligatorio): cuántas tienes. Si sólo sabes cuánto vale
+  cada posición, pon en su lugar una columna **importe** en euros y se
+  calculan con el último valor liquidativo.
+- **coste_medio** (opcional): lo pagado de media por cada participación, para
+  calcular lo ganado. También vale una columna **invertido** con el total
+  pagado. Sin ninguna de las dos, esa posición cuenta como si no hubiera ganado
+  ni perdido.
+- **nombre** (opcional): sólo para reconocer las filas.
+- **Liquidez**: identificador `EUR` (o `LIQUIDEZ`, `CASH`); las participaciones
+  son los euros.
+
+Se acepta separador `;`, `,` o tabulador; coma o punto decimal; y cabeceras con
+otros nombres habituales (`Títulos`, `Precio medio de compra`, `Código ISIN`…).
+Un activo que aparezca dos veces se suma. Los que no estén en el catálogo se
+avisan y no se cuentan.
+
+---
+
+## Para quien publica la web: los ficheros de `datos/`
+
+Todos son CSV con las mismas facilidades que el de la cartera (separador `;` o
+`,`, coma o punto decimal, cabeceras con mayúsculas o acentos).
+
+| Fichero | ¿Obligatorio? | Para qué |
+|---|---|---|
+| `fondos.csv` | **Sí** | El catálogo: nombre y categoría de cada activo |
+| `NAV.json` o `precios.csv` | **Sí** | Los precios diarios |
+| `carteras_modelo.csv` | No | Carteras modelo con las que comparar |
+| `seleccion.csv` | No | Activos destacados en Análisis y Novedades |
+| `ajustes.csv` | No | Título de la web y enlaces de la cabecera |
+
+Y fuera de `datos/`, `ejemplo/cartera.csv` (opcional): la cartera que carga el
+botón «Probar con la cartera de ejemplo».
+
+### `fondos.csv` — el catálogo
+
+Un activo por fila. Sólo los activos del catálogo salen en la web y se pueden
+usar en una cartera.
+
+```
+isin;nombre_fondo;categoria;moneda;tipo
+IE00B03HD191;Vanguard Global Stock Index Fund EUR Acc;Renta variable global;;
+AAPL;Apple;Acciones;USD;Acción
+BTC-EUR;Bitcoin;Cripto;;Cripto
+```
+
+- **categoria**: decide los colores, el reparto renta variable / lo demás y
+  con qué activos se compara cada uno. Usa una de estas:
+
+  `Monetarios` · `Renta Fija corto plazo` · `Renta Fija medio plazo` ·
+  `Renta Fija largo plazo` · `Mixtos` · `Alternativos` ·
+  `Renta variable global` · `Renta variable global dividendo` ·
+  `Renta variable global pequeñas compañías` · `Renta variable EEUU` ·
+  `Renta variable Europa` · `Renta variable emergentes` ·
+  `Renta variable Asia y países` · `Renta variable tecnología` ·
+  `Renta variable sectores` · `Acciones` · `Apalancados e inversos` ·
+  `Cripto` · `Oro y metales`
+
+  Otra categoría también funciona, pero sale en gris. Todo lo que empieza por
+  "Renta variable" cuenta como renta variable.
+- **moneda** (opcional): la moneda en la que cotiza su precio. Vacía = euros.
+  Para cada moneda distinta del euro, el fichero de precios necesita su tipo
+  de cambio: una serie `EURUSD`, `EURGBP`… con cuántas unidades de esa moneda
+  vale 1 € (EURUSD = 1,08). Todo se pasa a euros.
+- **tipo** (opcional): `Fondo`, `ETF`, `Acción`, `Cripto` o lo que quieras. Si
+  no lo pones, se deduce: categoría `Acciones` → Acción, `Cripto` → Cripto,
+  nombre con "ETF" → ETF, el resto → Fondo.
+
+La liquidez (`EUR`, a 1 € siempre) se añade sola: no hace falta ponerla.
+
+### Los precios — `NAV.json` o `precios.csv`
+
+El precio de cada activo, día a día. Lo más sencillo es `precios.csv`: una
+columna `fecha` y una columna por activo, con el mismo identificador que en
+`fondos.csv`.
+
+```
+fecha;IE00B03HD191;AAPL;BTC-EUR;EURUSD
+02/01/2023;34,332;125,07;15700;1,0666
+03/01/2023;34,101;125,95;15820;1,0545
+```
+
+- Fechas como `02/01/2023` o `2023-01-02`. Los huecos (fines de semana,
+  festivos, días sin precio) se rellenan con el último precio conocido.
+- Cuantos más años, mejor: el backtest y las métricas a 5 o 10 años los necesitan.
+- Si existe `NAV.json`, se usa ese y se ignora `precios.csv`. Formato: una lista de
+  `{"date": "AAAA-MM-DD", "<identificador>": precio, …}`.
+- Las series que no estén en el catálogo ni en las carteras modelo se ignoran
+  (y no engordan la web).
+
+### `carteras_modelo.csv` — con qué comparar (opcional)
+
+Una columna por cartera, con el nombre que quieras y los pesos en % (no hace
+falta que sumen exactamente 100: se reparten en proporción).
+
+```
+isin;nombre;Conservadora (RV 20 %);Equilibrada (RV 60 %);Indexada 100 % RV
+IE00B03HD191;Vanguard Global Stock;15;45;80
+IE0031786696;Vanguard Emerging Markets;5;15;20
+IE00B18GC888;Vanguard Global Bond;80;40;
+```
+
+### `seleccion.csv` y `ajustes.csv` (opcionales)
+
+- `seleccion.csv`: una columna `isin` con los activos destacados (el ámbito
+  «Selección» de Análisis y el noticiero de Novedades). Sin él, todo el catálogo.
+- `ajustes.csv`: `clave;valor` con `titulo` (el nombre de la web) y, si la
+  publicas, `url_actualizar` y `url_descargar` (los dos botones de la
+  cabecera). Sin enlace, el botón no sale.
+
+---
+
+## Qué hay en la web
+
+- **Mi cartera**: sin cartera, la pantalla para subirla. Con ella: valor,
+  ganancia, rentabilidad y volatilidad por plazos, evolución, posiciones y
+  reparto por categoría y riesgo.
+- **Novedades**: últimos valores liquidativos (de tu cartera, o de todo el
+  catálogo si no has subido ninguna), avisos sobre tus posiciones y un
+  noticiero por categorías.
+- **Análisis**: cada activo del catálogo comparado con los de su categoría.
+- **Backtest**: las carteras modelo, tu cartera frente a ellas, sus caídas y
+  un simulador para inventar carteras.
+
+Pulsando en cualquier activo se abre su ficha.
+
+### Cómo se calcula el backtest
+
+Toma **la cartera de hoy con sus pesos de hoy** y la lleva hacia atrás, día a
+día, reequilibrando a esos pesos. Un activo que aún no existía en una fecha se
+rellena con la media de otros de su misma categoría y volatilidad parecida (o,
+si no hay ninguno en su categoría, de su mismo bloque: renta variable o lo
+demás). Así el histórico no se queda en lo que lleva el activo más joven.
+
+No dice lo que hiciste tú —no se conocen tus compras y ventas—, sino cómo se
+ha comportado esta mezcla de activos. Las carteras modelo se calculan en
+Python al generar la web; la tuya, con el mismo método, en el navegador.
+
+---
+
+## La cartera de ejemplo
+
+`herramientas/crear_ejemplo.py` crea el catálogo de 15 fondos, las 5 carteras
+modelo y la cartera ficticia de 10.000 € de `ejemplo/cartera.csv` (9.000 € el
+02/01/2023 en ocho fondos y 1.000 € más el 03/06/2024), a los precios reales
+de esas fechas. **Sobrescribe `datos/fondos.csv` y `datos/carteras_modelo.csv`**:
+no lo ejecutes sobre tu propio catálogo.
+
+---
+
+## Publicar en GitHub Pages
+
+`.github/workflows/publicar.yml` genera la web y la publica. Como no lleva
+ninguna cartera, no hace falta contraseña ni repositorio privado.
+
+1. **Activa Pages**: *Settings > Pages > Source: GitHub Actions*.
+2. Sube los cambios a `main`: se publica sola en cada cambio, a mano desde la
+   pestaña *Actions* y cada día laborable.
+
+Para que los precios se actualicen solos hace falta un
+`herramientas/actualizar_precios.py` que los descargue; el workflow lo ejecuta
+si existe. Revisa las condiciones de uso de la fuente de datos antes de
+automatizar descargas y de publicar sus precios.
+
+---
+
+## Estructura
+
+```
+informe.py              genera el HTML
+src/                    lectura, carga, calculos y payload (lo que va dentro de la web)
+web/                    la interfaz: plantilla.html y app.js (incluye el cálculo de la cartera subida)
+datos/                  catálogo, precios y carteras modelo
+ejemplo/                la cartera del botón «Probar con la cartera de ejemplo»
+herramientas/           genera los datos de ejemplo
+.github/workflows/      publicación en GitHub Pages
+```
