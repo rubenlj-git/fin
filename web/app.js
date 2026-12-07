@@ -933,12 +933,15 @@ function leerFicheroCartera(fichero){
   r.readAsText(fichero, "utf-8");
 }
 
+// La cartera de ejemplo es sólo para probar: no se recuerda al volver a la web.
+const NOMBRE_EJEMPLO = "Cartera de ejemplo (10.000 € invertidos)";
+
 function cargarEjemplo(){
   const E = D.cartera_ejemplo || [];
   if (!E.length) return;
-  cargarFilas("Cartera de ejemplo (10.000 € invertidos)", E.map(r => ({
+  cargarFilas(NOMBRE_EJEMPLO, E.map(r => ({
     isin:String(r.isin).toUpperCase(), participaciones:+r.participaciones,
-    coste_medio:vale(r.coste_medio) ? +r.coste_medio : null, nombre:r.nombre || ""})), [], true);
+    coste_medio:vale(r.coste_medio) ? +r.coste_medio : null, nombre:r.nombre || ""})), [], false);
 }
 
 /* La plantilla: tres activos del catálogo y la liquidez, para rellenar. */
@@ -1010,6 +1013,10 @@ function recuperarCartera(){
   let g = null;
   try { g = JSON.parse(localStorage.getItem(CLAVE_CARTERA) || "null"); } catch(e){}
   if (!g || !Array.isArray(g.filas) || !g.filas.length) return;
+  if (g.nombre === NOMBRE_EJEMPLO){                    // de versiones anteriores, que sí la guardaban
+    try { localStorage.removeItem(CLAVE_CARTERA); } catch(e){}
+    return;
+  }
   const res = calcularCartera(g.nombre || "Cartera", g.filas);
   if (!res.ok){ quitarDatosCartera(); return; }
   if (res.fuera.length) avisosCarga = [{t:"No están en el catálogo y no se cuentan: " + res.fuera.map(r => "<code>" + esc(r.isin) + "</code>").join(", ") + "."}];
@@ -3619,5 +3626,6 @@ medirCabecera();
 addEventListener("resize", medirCabecera);
 
 const alArrancar = location.hash.slice(1);
-abrir(TABS.some(([t]) => t === alArrancar) ? alArrancar : MI ? "cartera" : "analisis");
+// Sin pestaña en la dirección, se abre «Mi cartera»: la tuya o, si no hay, la pantalla para subirla.
+abrir(TABS.some(([t]) => t === alArrancar) ? alArrancar : "cartera");
 })();
