@@ -5,7 +5,7 @@ y sin conexión — también desde el móvil. No lleva la cartera de nadie: cada
 usuario sube la suya con el botón "Subir cartera" y se calcula en su navegador,
 sin salir de él.
 
-    python informe.py                        -> Investia.html en esta carpeta
+    python informe.py                        -> Finanzas.html en esta carpeta
     python informe.py -s "D:/Drive/Informes" -> lo deja además en esa carpeta
     python informe.py -w publicar            -> versión para publicar: index.html,
                                                 datos.js y plotly.min.js en publicar/
@@ -36,7 +36,7 @@ except ImportError:
 import carga  # noqa: E402
 import payload  # noqa: E402
 
-SALIDA = "Investia.html"
+SALIDA = "Finanzas.html"
 ETIQUETA_PLOTLY = "<script>/*__PLOTLY__*/</script>"
 ETIQUETA_DATOS = "<script>const D = /*__PAYLOAD__*/;</script>"
 
@@ -80,7 +80,7 @@ def generar(base: Path = RAIZ, destino: Path | None = None, web: Path | None = N
     datos_json = json.dumps(P, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
     plantilla = (plantilla
-                 .replace("<title>Investia</title>", f"<title>{escape(P['config']['titulo'])}</title>")
+                 .replace("<title>Finanzas</title>", f"<title>{escape(P['config']['titulo'])}</title>")
                  .replace("/*__APP__*/", app_js))
     html = plantilla.replace("/*__PLOTLY__*/", plotly_js).replace("/*__PAYLOAD__*/", datos_json)
 

@@ -1,4 +1,4 @@
-"""Funciones de cálculo de Investia.
+"""Funciones de cálculo de la web.
 
 Extraídas literalmente de APP_porfolio.py (26/08/2026): mismas fórmulas, mismos
 nombres, mismo comportamiento. Lo único que se ha quitado son los decoradores

@@ -1,4 +1,4 @@
-# Investia — web de análisis de fondos y carteras
+# Finanzas — web de análisis de fondos y carteras
 
 Genera **un solo fichero HTML** con un catálogo de activos y sus precios:
 análisis de cada uno frente a su categoría, últimos valores liquidativos,
@@ -32,7 +32,7 @@ cripto, oro… en euros o en otra moneda.
    python informe.py
    ```
 
-   Crea `Investia.html`. Ábrelo con el navegador y, en «Mi cartera», pulsa
+   Crea `Finanzas.html`. Ábrelo con el navegador y, en «Mi cartera», pulsa
    **«Probar con la cartera de ejemplo»** para ver una cartera ficticia de
    10.000 €, o sube la tuya.
 

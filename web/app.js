@@ -1,4 +1,4 @@
-/* Investia — informe HTML autónomo.
+/* Finanzas — informe HTML autónomo.
    Los datos vienen en la constante D. Los gráficos se dibujan en el dispositivo,
    así que los selectores siguen funcionando sin servidor ni internet. */
 
@@ -461,7 +461,7 @@ function panelResumen(R){
    posiciones, backtest con proxy, caídas, últimos VL— con los precios del
    catálogo que ya van dentro. El fichero no sale del navegador: se guarda en
    ESTE navegador (localStorage) para la próxima vez, y «Quitar» lo borra. */
-const CLAVE_CARTERA = "investia-cartera";
+const CLAVE_CARTERA = "finanzas-cartera";
 const LIQUIDEZ = "EUR";
 const ES_RV = c => String(c || "").startsWith("Renta variable");
 const bloqueDe = c => !c ? "Otros" : ES_RV(c) ? "Renta variable" : c;
@@ -1314,7 +1314,7 @@ function tarjetasCaidas(tops){
    Sólo se usa el periodo en que TODOS los fondos tienen datos —desde el del
    fondo más joven—: no se rellena nada con la media de la categoría. Se compara
    con tu cartera en ese mismo periodo. Se guarda en el navegador. */
-const CLAVE_SIM = "investia-sim", MAX_SIM = 12;
+const CLAVE_SIM = "finanzas-sim", MAX_SIM = 12;
 let simCartera = [];                       // [{isin, w}], w en %
 let simVista = "Rentabilidad", simAbierto = false;
 try {
@@ -3456,7 +3456,7 @@ const sistemaOscuro = matchMedia("(prefers-color-scheme: dark)");
 
 function modoTema(){
   let m = null;
-  try { m = localStorage.getItem("investia-tema"); } catch(e){}
+  try { m = localStorage.getItem("finanzas-tema"); } catch(e){}
   return MODOS_TEMA.includes(m) ? m : "auto";
 }
 
@@ -3484,7 +3484,7 @@ function redibujar(){
 }
 
 function ponerTema(modo){
-  try { localStorage.setItem("investia-tema", modo); } catch(e){}
+  try { localStorage.setItem("finanzas-tema", modo); } catch(e){}
   const t = modo === "auto" ? (sistemaOscuro.matches ? "oscuro" : "claro") : modo;
   const cambia = document.documentElement.dataset.tema !== t;
   document.documentElement.dataset.tema = t;

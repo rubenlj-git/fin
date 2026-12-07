@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Investia</title>
+<title>Finanzas</title>
 <style>
 :root{
   /* El verde azulado de la casa. Los grises llevan una pizca de ese mismo
@@ -467,7 +467,7 @@ a.fondo:hover{border-bottom-style:solid}
 /* Antes que nada: si hay tema guardado o el sistema pide oscuro, se marca ya. */
 (function(){
   var t = null;
-  try { t = localStorage.getItem("investia-tema"); } catch(e){}
+  try { t = localStorage.getItem("finanzas-tema"); } catch(e){}
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
   document.documentElement.dataset.tema = t;
 })();

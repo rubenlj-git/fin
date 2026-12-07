@@ -31,7 +31,7 @@ COLUMNAS_NO_MODELO = {"isin", "nombre", "nombre_fondo", "categoria"}
 # La liquidez se apunta en la cartera con el identificador "EUR": 1 € por participación.
 LIQUIDEZ = "EUR"
 
-AJUSTES_POR_DEFECTO = {"titulo": "Investia", "url_actualizar": "", "url_descargar": ""}
+AJUSTES_POR_DEFECTO = {"titulo": "Finanzas", "url_actualizar": "", "url_descargar": ""}
 
 
 def leer_ajustes(datos: Path) -> dict:
