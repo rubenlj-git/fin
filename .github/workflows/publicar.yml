@@ -24,6 +24,7 @@ on:
 
 permissions:
   contents: write                # para guardar datos/NAV.json actualizado
+  actions: read                  # para que deploy-pages encuentre la web empaquetada
   pages: write
   id-token: write
 
