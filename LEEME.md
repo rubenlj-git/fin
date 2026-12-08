@@ -23,20 +23,20 @@ cripto, oro… en euros o en otra moneda.
    pip install -r requirements.txt
    ```
 
-2. **Pon el catálogo y los precios en `datos/`** (abajo se explica cada
-   fichero). La carpeta ya trae un catálogo de unos 340 activos.
+2. **Pon el catálogo en `config/` y los precios en `datos/`** (abajo se
+   explica cada fichero). La carpeta ya trae un catálogo de unos 340 activos.
 
 3. **Genera la web:**
 
    ```
-   python informe.py
+   python python/informe.py
    ```
 
-   Crea `Finanzas.html`. Ábrelo con el navegador y, en «Mi cartera», pulsa
+   Crea `salida/Finanzas.html`. Ábrelo con el navegador y, en «Mi cartera», pulsa
    **«Probar con la cartera de ejemplo»** para ver una cartera ficticia de
    10.000 €, o sube la tuya.
 
-   - Con una copia en otra carpeta (Drive, Dropbox…): `python informe.py -s "D:/Drive"`
+   - Con una copia en otra carpeta (Drive, Dropbox…): `python python/informe.py -s "D:/Drive"`
 
 ---
 
@@ -105,20 +105,23 @@ fecha;isin;tipo;participaciones;importe;nombre
 
 ---
 
-## Para quien publica la web: los ficheros de `datos/`
+## Para quien publica la web: los ficheros de `config/` y `datos/`
 
 Todos son CSV con las mismas facilidades que el de la cartera (separador `;` o
 `,`, coma o punto decimal, cabeceras con mayúsculas o acentos).
 
+En `config/` va lo que se edita a mano; en `datos/`, los precios, que
+descarga el robot.
+
 | Fichero | ¿Obligatorio? | Para qué |
 |---|---|---|
-| `fondos.csv` | **Sí** | El catálogo: nombre y categoría de cada activo |
-| `NAV.json` o `precios.csv` | **Sí** | Los precios diarios |
-| `carteras_modelo.csv` | No | Carteras modelo con las que comparar |
-| `seleccion.csv` | No | Activos destacados en Análisis y Novedades |
-| `ajustes.csv` | No | Título de la web y enlaces de la cabecera |
+| `config/fondos.csv` | **Sí** | El catálogo: nombre y categoría de cada activo |
+| `datos/NAV.json` o `datos/precios.csv` | **Sí** | Los precios diarios |
+| `config/carteras_modelo.csv` | No | Carteras modelo con las que comparar |
+| `config/seleccion.csv` | No | Activos destacados en Análisis y Novedades |
+| `config/ajustes.csv` | No | Título de la web y enlaces de la cabecera |
 
-Y fuera de `datos/`, `ejemplo/cartera.csv` (opcional): la cartera que carga el
+Y aparte, `ejemplo/cartera.csv` (opcional): la cartera que carga el
 botón «Probar con la cartera de ejemplo».
 
 ### `fondos.csv` — el catálogo
@@ -155,7 +158,7 @@ BTC-EUR;Bitcoin;Cripto;;Cripto
   no lo pones, se deduce: categoría `Acciones` → Acción, `Cripto` → Cripto,
   nombre con "ETF" → ETF, el resto → Fondo.
 - **links** (opcional): la URL de la ficha del fondo en Finect. Con ella,
-  `herramientas/actualizar_precios.py` descarga sus valores liquidativos.
+  `python/herramientas/actualizar_precios.py` descarga sus valores liquidativos.
 - **yahoo** (opcional): su ticker en Yahoo Finance (`AAPL`, `IWDA.AS`,
   `BTC-EUR`…), para acciones, ETF, cripto u oro. Se descarga ya en euros: deja
   vacía su `moneda`.
@@ -234,7 +237,7 @@ Python al generar la web; la tuya, con el mismo método, en el navegador.
 
 ## La cartera de ejemplo
 
-`herramientas/crear_ejemplo.py` crea una historia ficticia de operaciones en
+`python/herramientas/crear_ejemplo.py` crea una historia ficticia de operaciones en
 `ejemplo/operaciones.csv` y las posiciones que deja en `ejemplo/cartera.csv`:
 una cartera 80/20 con 10.000 € invertidos el 02/01/2023 —el 80 % en renta
 variable (64 % Vanguard Global Stock y 16 % Vanguard Emerging Markets) y el
@@ -253,7 +256,7 @@ cambiarles las cifras por las tuyas.
 ## Actualizar los precios
 
 ```
-python herramientas/actualizar_precios.py
+python python/herramientas/actualizar_precios.py
 ```
 
 Descarga los activos del catálogo que tengan `links` (Finect) o `yahoo`, y los
@@ -267,7 +270,7 @@ cada fuente antes de automatizar descargas y de publicar sus precios.
 ## Publicar en GitHub Pages
 
 `.github/workflows/publicar.yml` descarga los precios, genera la web con
-`python informe.py -w publicar` (el HTML, con Plotly y los datos en ficheros
+`python python/informe.py -w salida/publicar` (el HTML, con Plotly y los datos en ficheros
 aparte que el servidor manda comprimidos) y la publica. Como no lleva ninguna
 cartera, no hace falta contraseña.
 
@@ -275,7 +278,8 @@ cartera, no hace falta contraseña.
 2. **Secrets** (sólo si hay fondos con `links`): en *Settings > Secrets and
    variables > Actions*, crea `FINECT_API_KEY` y `FINECT_COOKIE`.
 3. Sube los cambios a `main`. Se publica en cada cambio, a mano desde la
-   pestaña *Actions* y cada día laborable a las 20:30 UTC.
+   pestaña *Actions* y cada día laborable a las 20:17 UTC, con dos respaldos
+   (23:43 y 04:11 UTC) por si GitHub retrasa o se salta la ejecución.
 
 Los precios nuevos se guardan en el repositorio con un commit automático. Si
 la descarga falla, se publica igual con los anteriores y la ejecución queda
@@ -286,11 +290,19 @@ marcada con un aviso.
 ## Estructura
 
 ```
-informe.py              genera el HTML
-src/                    lectura, carga, calculos y payload (lo que va dentro de la web)
-web/                    la interfaz: plantilla.html y app.js (incluye el cálculo de la cartera subida)
-datos/                  catálogo, precios y carteras modelo
-ejemplo/                la cartera del botón «Probar con la cartera de ejemplo»
-herramientas/           descarga de precios y datos de ejemplo
+config/                 lo que se edita a mano: catálogo, selección, carteras modelo y ajustes
+datos/                  los precios (NAV.json) y la caché de códigos, que actualiza el robot
+ejemplo/                la cartera de ejemplo y las dos plantillas de «Mi cartera»
+python/
+  informe.py            genera la web
+  src/                  lectura, carga, calculos y payload (lo que va dentro de la web)
+  herramientas/         descarga de precios y creación de la cartera de ejemplo
+web/
+  plantilla.html        el esqueleto de la página
+  estilos.css           el diseño (tema claro y oscuro)
+  js/                   la aplicación, en trozos por pestaña; se unen en orden de nombre
+                        (01-comun … 09-arranque) en un solo script, así que el orden importa
+salida/                 lo generado: Finanzas.html y publicar/ (no se sube)
+privado/                el seguimiento de fondos y copias antiguas (no se sube)
 .github/workflows/      publicación en GitHub Pages
 ```

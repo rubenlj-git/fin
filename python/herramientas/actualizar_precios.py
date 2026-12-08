@@ -1,9 +1,9 @@
 """Descarga los precios del catálogo y actualiza datos/NAV.json.
 
-    python herramientas/actualizar_precios.py            descarga y escribe
-    python herramientas/actualizar_precios.py --forzar   escribe aunque falten muchas series
+    python python/herramientas/actualizar_precios.py            descarga y escribe
+    python python/herramientas/actualizar_precios.py --forzar   escribe aunque falten muchas series
 
-De dónde sale cada activo lo dice datos/fondos.csv:
+De dónde sale cada activo lo dice config/fondos.csv:
 
   · columna `links`: la URL de su ficha en Finect (fondos de inversión). Hace
     falta FINECT_API_KEY y FINECT_COOKIE en el entorno; la cookie (_fi_s) es de
@@ -35,11 +35,11 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ / "src"))
+RAIZ = Path(__file__).resolve().parents[2]      # la carpeta del proyecto
+sys.path.insert(0, str(RAIZ / "python" / "src"))
 from lectura import leer_csv  # noqa: E402
 
-CATALOGO = RAIZ / "datos" / "fondos.csv"
+CATALOGO = RAIZ / "config" / "fondos.csv"
 SALIDA = RAIZ / "datos" / "NAV.json"
 CACHE_CODES = RAIZ / "datos" / "codes.json"
 INICIO = "2015-01-01"
@@ -265,7 +265,7 @@ def main():
     print(f"Catálogo: {len(cat)} activos · {len(finect)} con Finect · {len(yahoo)} con Yahoo · "
           f"{max(sin_fuente, 0)} sin fuente (conservan los precios que ya hubiera)\n")
     if finect.empty and not yahoo:
-        sys.exit("Ningún activo de datos/fondos.csv tiene columna `links` (Finect) ni `yahoo`: no hay nada que descargar.")
+        sys.exit("Ningún activo de config/fondos.csv tiene columna `links` (Finect) ni `yahoo`: no hay nada que descargar.")
 
     partes, errores, avisos = [], [], []
     if not finect.empty:

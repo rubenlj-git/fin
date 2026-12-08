@@ -5,16 +5,21 @@ y sin conexión — también desde el móvil. No lleva la cartera de nadie: cada
 usuario sube la suya con el botón "Subir cartera" y se calcula en su navegador,
 sin salir de él.
 
-    python informe.py                        -> Finanzas.html en esta carpeta
-    python informe.py -s "D:/Drive/Informes" -> lo deja además en esa carpeta
-    python informe.py -w publicar            -> versión para publicar: index.html,
-                                                datos.js y plotly.min.js en publicar/
+Desde la carpeta del proyecto:
+
+    python python/informe.py                         -> salida/Finanzas.html
+    python python/informe.py -s "D:/Drive/Informes"  -> lo deja además en esa carpeta
+    python python/informe.py -w salida/publicar      -> versión para publicar: index.html,
+                                                        datos.js y plotly.min.js en salida/publicar/
 
 La versión para publicar separa Plotly y los datos del HTML: el navegador los
 guarda en caché y el servidor (GitHub Pages) los manda comprimidos, así que con
 un catálogo grande la web pesa varias veces menos.
 
-Los datos se leen de la carpeta datos/: el LEEME.md explica cada fichero.
+La configuración (catálogo, carteras modelo, ajustes) se lee de config/ y los
+precios de datos/: el LEEME.md explica cada fichero. La interfaz está en web/:
+plantilla.html, estilos.css y los trozos de web/js/, que se unen en orden de
+nombre (01-…, 02-…) en un solo script.
 """
 
 import argparse
@@ -25,8 +30,8 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent          # aquí están datos/, src/ y web/
-sys.path.insert(0, str(RAIZ / "src"))
+RAIZ = Path(__file__).resolve().parent.parent   # la carpeta del proyecto: config/, datos/, web/…
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 try:
     import plotly.offline
@@ -36,7 +41,7 @@ except ImportError:
 import carga  # noqa: E402
 import payload  # noqa: E402
 
-SALIDA = "Finanzas.html"
+SALIDA = Path("salida") / "Finanzas.html"
 ETIQUETA_PLOTLY = "<script>/*__PLOTLY__*/</script>"
 ETIQUETA_DATOS = "<script>const D = /*__PAYLOAD__*/;</script>"
 
@@ -73,7 +78,12 @@ def generar(base: Path = RAIZ, destino: Path | None = None, web: Path | None = N
 
     print("Empaquetando…")
     plantilla = (RAIZ / "web" / "plantilla.html").read_text(encoding="utf-8")
-    app_js = (RAIZ / "web" / "app.js").read_text(encoding="utf-8")
+    estilos = (RAIZ / "web" / "estilos.css").read_text(encoding="utf-8")
+    trozos = sorted((RAIZ / "web" / "js").glob("*.js"))
+    if not trozos:
+        sys.exit("No encuentro la aplicación: faltan los ficheros de web/js/.")
+    # Todos los trozos forman una sola función: se unen tal cual, en orden.
+    app_js = "".join(t.read_text(encoding="utf-8") for t in trozos)
     plotly_js = plotly.offline.get_plotlyjs()
 
     # `</script>` dentro del JSON cerraría la etiqueta antes de tiempo.
@@ -81,15 +91,17 @@ def generar(base: Path = RAIZ, destino: Path | None = None, web: Path | None = N
 
     plantilla = (plantilla
                  .replace("<title>Finanzas</title>", f"<title>{escape(P['config']['titulo'])}</title>")
+                 .replace("/*__CSS__*/", estilos.rstrip("\n"))
                  .replace("/*__APP__*/", app_js))
     html = plantilla.replace("/*__PLOTLY__*/", plotly_js).replace("/*__PAYLOAD__*/", datos_json)
 
     salida = base / SALIDA
+    salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(html, encoding="utf-8")
 
     mb = salida.stat().st_size / 1024 / 1024
     seg = (datetime.now() - t0).total_seconds()
-    print(f"\n{salida.name}  ·  {mb:.1f} MB  ·  {seg:.0f} s")
+    print(f"\n{salida.relative_to(base).as_posix()}  ·  {mb:.1f} MB  ·  {seg:.0f} s")
     print(f"  Precios hasta el {P['meta']['ultimo_vl']}  ·  {P['meta']['n_series']} series  ·  {P['meta']['n_fechas']} fechas")
 
     if web:
@@ -98,7 +110,7 @@ def generar(base: Path = RAIZ, destino: Path | None = None, web: Path | None = N
     if destino:
         destino = Path(destino)
         destino.mkdir(parents=True, exist_ok=True)
-        copia = destino / SALIDA
+        copia = destino / SALIDA.name
         shutil.copy2(salida, copia)
         print(f"  Copiado a {copia}")
 

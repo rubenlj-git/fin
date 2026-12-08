@@ -1,15 +1,15 @@
 """Carga de datos de la web.
 
-Lee los ficheros de datos/, los valida y calcula las métricas de cada activo
+Lee los ficheros de config/ y datos/, los valida y calcula las métricas de cada activo
 del catálogo. La web no lleva la cartera de nadie: cada usuario sube la suya en
 el navegador. Si algo falta o está mal, lanza DatosNoDisponibles con un mensaje
 que dice qué arreglar.
 
-    datos/fondos.csv              obligatorio  el catálogo: isin, nombre_fondo, categoria
+    config/fondos.csv             obligatorio  el catálogo: isin, nombre_fondo, categoria
     datos/NAV.json o precios.csv  obligatorio  los precios diarios de cada activo
-    datos/carteras_modelo.csv     opcional     carteras con las que compararse
-    datos/seleccion.csv           opcional     activos destacados en Análisis
-    datos/ajustes.csv             opcional     título y enlaces de la cabecera
+    config/carteras_modelo.csv    opcional     carteras con las que compararse
+    config/seleccion.csv          opcional     activos destacados en Análisis
+    config/ajustes.csv            opcional     título y enlaces de la cabecera
     ejemplo/cartera.csv           opcional     la cartera del botón "Probar con el ejemplo"
 """
 
@@ -34,9 +34,9 @@ LIQUIDEZ = "EUR"
 AJUSTES_POR_DEFECTO = {"titulo": "Finanzas", "url_actualizar": "", "url_descargar": ""}
 
 
-def leer_ajustes(datos: Path) -> dict:
-    """datos/ajustes.csv (clave;valor), con valores por defecto para lo que falte."""
-    df = leer_csv(datos / "ajustes.csv", obligatorias=["clave", "valor"], opcional=True)
+def leer_ajustes(config: Path) -> dict:
+    """config/ajustes.csv (clave;valor), con valores por defecto para lo que falte."""
+    df = leer_csv(config / "ajustes.csv", obligatorias=["clave", "valor"], opcional=True)
     ajustes = dict(AJUSTES_POR_DEFECTO)
     if df is not None:
         for r in df.itertuples():
@@ -80,10 +80,11 @@ def tipo_de_producto(catalogo: pd.DataFrame) -> pd.Series:
 
 def cargar(base: str | Path = ".") -> dict:
     base = Path(base)
-    datos = base / "datos"
+    config = base / "config"      # lo que se edita a mano
+    datos = base / "datos"        # los precios, que descarga el robot
 
     # ---------- catálogo ----------
-    catalogo = leer_csv(datos / "fondos.csv", obligatorias=["isin", "nombre_fondo", "categoria"],
+    catalogo = leer_csv(config / "fondos.csv", obligatorias=["isin", "nombre_fondo", "categoria"],
                         alias=ALIAS_FONDOS, ayuda=AYUDA_FONDOS)
     catalogo = catalogo.drop_duplicates("isin", keep="first")
     # La liquidez siempre está: así cualquiera puede apuntarla en su cartera.
@@ -98,10 +99,10 @@ def cargar(base: str | Path = ".") -> dict:
         nombre_fondo["categoria_detalle"] = nombre_fondo["categoria"]
 
     # ---------- opcionales ----------
-    seleccion = leer_csv(datos / "seleccion.csv", obligatorias=["isin"], opcional=True)
+    seleccion = leer_csv(config / "seleccion.csv", obligatorias=["isin"], opcional=True)
     isins_index = set(seleccion["isin"]) if seleccion is not None else set(catalogo["isin"])
 
-    carteras_x = leer_csv(datos / "carteras_modelo.csv", obligatorias=["isin"], opcional=True)
+    carteras_x = leer_csv(config / "carteras_modelo.csv", obligatorias=["isin"], opcional=True)
     if carteras_x is None:
         carteras_x = pd.DataFrame(columns=["isin"])
     for c in [c for c in carteras_x.columns if c not in COLUMNAS_NO_MODELO]:
@@ -170,7 +171,7 @@ def cargar(base: str | Path = ".") -> dict:
     )
 
     return dict(
-        ajustes=leer_ajustes(datos),
+        ajustes=leer_ajustes(config),
         cartera_ejemplo=leer_cartera_ejemplo(base),
         operaciones_ejemplo=leer_operaciones_ejemplo(base),
         nombre_fondo=nombre_fondo,
@@ -185,7 +186,7 @@ def cargar(base: str | Path = ".") -> dict:
 
 
 if __name__ == "__main__":
-    d = cargar(Path(__file__).resolve().parents[1])
+    d = cargar(Path(__file__).resolve().parents[2])
     print(f"Precios descargados: {d['last_date_nav'][0][:19]}")
     print(f"Series de precios  : {d['df_final'].shape[1]}")
     print(f"Fechas             : {len(d['df_final'])}")

@@ -263,7 +263,7 @@ def construir(d: dict) -> dict:
     """Los datos públicos de la web: catálogo, precios, métricas y carteras modelo.
 
     La cartera de cada usuario NO va aquí: se sube en el navegador y se calcula
-    allí (web/app.js, "Tu cartera"), con estos mismos precios y métricas.
+    allí (web/js/, "Tu cartera"), con estos mismos precios y métricas.
     """
     metrics_df = d["metrics_df"]
     mf = d["metrics_df_final"].copy()

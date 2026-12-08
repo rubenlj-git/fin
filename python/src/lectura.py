@@ -1,4 +1,4 @@
-"""Lectura tolerante de los ficheros de datos/.
+"""Lectura tolerante de los ficheros de config/ y datos/.
 
 Los CSV los rellena a mano cualquier persona, casi siempre desde Excel o una
 hoja de cálculo. Aquí se aceptan las variantes habituales para que no haya que
@@ -64,7 +64,7 @@ def a_numero(serie: pd.Series) -> pd.Series:
 
 
 def leer_csv(ruta: Path, obligatorias=(), alias=None, numericas=(), opcional=False, ayuda="") -> pd.DataFrame | None:
-    """Lee un CSV de datos/ y comprueba sus columnas.
+    """Lee un CSV de config/ o datos/ y comprueba sus columnas.
 
     obligatorias: columnas sin las que no se puede seguir.
     alias:        {nombre_canónico: [otras formas de escribirlo]}.

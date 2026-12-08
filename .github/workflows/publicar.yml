@@ -2,7 +2,7 @@
 #
 # Antes de activarlo (ver LEEME.md, "Publicar en GitHub Pages"):
 #   1. Settings > Pages > Source: "GitHub Actions".
-#   2. Si el catálogo (datos/fondos.csv) tiene fondos de Finect (columna
+#   2. Si el catálogo (config/fondos.csv) tiene fondos de Finect (columna
 #      `links`): Settings > Secrets and variables > Actions, crea los secrets
 #      FINECT_API_KEY y FINECT_COOKIE. La cookie caduca: cuando la descarga
 #      empiece a fallar con 401/403, renuévala.
@@ -62,7 +62,7 @@ jobs:
         env:
           FINECT_API_KEY: ${{ secrets.FINECT_API_KEY }}
           FINECT_COOKIE: ${{ secrets.FINECT_COOKIE }}
-        run: python herramientas/actualizar_precios.py
+        run: python python/herramientas/actualizar_precios.py
 
       - name: Avisar si la descarga ha fallado
         if: steps.precios.outcome == 'failure'
@@ -96,7 +96,7 @@ jobs:
 
       - name: Generar la web
         if: steps.decidir.outputs.publicar == 'true'
-        run: python informe.py -w publicar
+        run: python python/informe.py -w salida/publicar
 
       # Falla con un mensaje claro si Pages no está activado
       # (Settings > Pages > Source: "GitHub Actions").
@@ -106,7 +106,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         if: steps.decidir.outputs.publicar == 'true'
         with:
-          path: publicar
+          path: salida/publicar
 
   # En un trabajo aparte: así la web empaquetada ya está guardada cuando
   # deploy-pages la busca (en el mismo trabajo, a veces aún no la encontraba).

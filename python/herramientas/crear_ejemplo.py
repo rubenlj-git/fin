@@ -1,6 +1,6 @@
 """Crea la cartera de ejemplo: una historia ficticia de operaciones.
 
-    python herramientas/crear_ejemplo.py
+    python python/herramientas/crear_ejemplo.py
 
 Escribe en ejemplo/:
   · operaciones.csv  las operaciones, la que carga el botón "Probar con la
@@ -12,7 +12,7 @@ Es una cartera 80/20:
   · 80 % renta variable: el 80 % de ese tramo en el Vanguard Global Stock y el
     20 % en el Vanguard Emerging Markets (64 % y 16 % del total).
   · 20 % el resto: a partes iguales entre todos los fondos de las carteras
-    modelo (datos/carteras_modelo.csv) que no son renta variable —liquidez,
+    modelo (config/carteras_modelo.csv) que no son renta variable —liquidez,
     monetarios, renta fija, mixtos y alternativos—.
 Cada operación se hace al valor liquidativo real de su fecha, así que todo
 cuadra con los precios de NAV.json.
@@ -25,7 +25,7 @@ La historia:
   · 02/06/2025  se aportan 1.000 € más al Vanguard Global Stock.
   · 02/02/2026  se retiran 500 € del Vanguard Global Stock.
 
-    python herramientas/crear_ejemplo.py --importe 5000
+    python python/herramientas/crear_ejemplo.py --importe 5000
 """
 
 import argparse
@@ -34,9 +34,10 @@ from pathlib import Path
 
 import pandas as pd
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]      # la carpeta del proyecto
+CONFIG = RAIZ / "config"
 DATOS = RAIZ / "datos"
-sys.path.insert(0, str(RAIZ / "src"))
+sys.path.insert(0, str(RAIZ / "python" / "src"))
 
 from lectura import leer_csv  # noqa: E402
 
@@ -66,12 +67,12 @@ def main(importe: float) -> None:
     nav = nav.sort_index()
     nav[LIQUIDEZ] = 1.0
 
-    catalogo = leer_csv(DATOS / "fondos.csv", obligatorias=["isin"])
+    catalogo = leer_csv(CONFIG / "fondos.csv", obligatorias=["isin"])
     nombres = dict(zip(catalogo["isin"], catalogo["nombre_fondo"]))
     nombres[LIQUIDEZ] = "Liquidez"
 
     categorias = dict(zip(catalogo["isin"], catalogo["categoria"].fillna("")))
-    modelos = pd.read_csv(DATOS / "carteras_modelo.csv", sep=";", encoding="utf-8-sig")
+    modelos = pd.read_csv(CONFIG / "carteras_modelo.csv", sep=";", encoding="utf-8-sig")
     # Todo lo que no es renta variable; la liquidez no está en el catálogo, pero cuenta.
     renta_fija = [i for i in modelos["isin"]
                   if i == LIQUIDEZ or (i in categorias and not str(categorias[i]).startswith("Renta variable"))]
