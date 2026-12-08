@@ -440,6 +440,5 @@ details.plegable.menor > summary{font-size:.92rem; padding:10px 14px}
 #arriba.visible{opacity:1; visibility:visible}
 #arriba:hover{transform:translateY(-2px)}
 
-footer{max-width:1400px; margin:30px auto 0; padding:18px 24px 44px; border-top:1px solid var(--linea); font-size:.75rem; line-height:1.6; color:var(--tinta-3)}
 
 @media print{nav,header{position:static} .graf{break-inside:avoid; box-shadow:none} .velo{display:none}}
