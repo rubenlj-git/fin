@@ -403,6 +403,7 @@ def construir(d: dict) -> dict:
 
     # La cartera de ejemplo, para el botón "Probar con la cartera de ejemplo".
     P["cartera_ejemplo"] = d.get("cartera_ejemplo")
+    P["operaciones_ejemplo"] = d.get("operaciones_ejemplo")
     return P
 
 

@@ -1,0 +1,30 @@
+﻿fecha;isin;tipo;participaciones;importe;nombre
+02/01/2023;LU0034353002;compra;1,2077;100,00;DWS Floating Rate Notes LC
+02/01/2023;EUR;compra;100,0000;100,00;Liquidez
+02/01/2023;FR0000447823;compra;0,0416;100,00;AXA Trésor Court Terme
+02/01/2023;FI0008811997;compra;1,5065;200,00;Evli Nordic Corporate Bond B
+02/01/2023;IE00BFZMJT78;compra;2,0159;200,00;Neuberger Berman Short Duration Euro Bond Fund Class EUR I Accumulating
+02/01/2023;ES0112618006;compra;19,6052;200,00;B&H Deuda FI
+02/01/2023;LU2200514128;compra;1,9899;200,00;Pareto Nordic Cross Credit R EUR
+02/01/2023;LU0840158819;compra;2,4008;300,00;Storm Fund II - Storm Bond Fund RC EUR
+02/01/2023;ES0140794001;compra;27,7575;300,00;Gamma Global A FI
+02/01/2023;LU0942882589;compra;2,4184;300,00;SIH FCP - BrightGate Global Income Fund
+02/01/2023;LU1623762843;compra;2,4239;300,00;Carmignac Pf Credit A EUR Acc
+02/01/2023;ES0140072028;compra;39,0758;300,00;Ábaco Renta Fija Mixta Global FI
+02/01/2023;IE00B246KL88;compra;2,7100;400,00;20+ Year Euro Treasury Index Fund - Euro Shares (VGYETII)
+02/01/2023;IE00B03HD191;compra;96,1202;3300,00;Vanguard Global Stock Index Fund EUR Acc
+02/01/2023;IE0031786696;compra;5,1706;900,00;Vanguard Emerging Markets Stock Index Fund EUR Acc
+02/01/2023;LU0625737910;compra;2,6048;300,00;Pictet-China Index P EUR
+02/01/2023;LU1598719752;compra;4,2618;375,00;Cobas Internacional FI
+02/01/2023;LU3038481936;compra;1,8826;375,00;Hamco SICAV Global Value
+02/01/2023;ES0146309002;compra;2,9460;375,00;Horos Value Internacional FI
+02/01/2023;ES0175414012;compra;18,4442;200,00;Dunas Valor Equilibrado R FI
+02/01/2023;ES0175316019;compra;17,3346;200,00;Dunas Valor Flexible R FI
+02/01/2023;LU1694789451;compra;1,7651;200,00;DNCA Invest Alpha Bonds A EUR
+02/01/2023;LU1112771503;compra;0,1341;200,00;Helium Fund - Helium Selection
+02/01/2023;IE00BLP5S460;compra;145,5710;200,00;JupiterMerian Global Equity Absolute Return Fund L (EUR) Hedged Acc
+25/09/2024;ES0165243025;compra;375,0000;375,00;Myinvestor Value C FI (Finect)
+03/03/2025;ES0140072028;traspaso_salida;19,5379;168,23;Ábaco Renta Fija Mixta Global FI
+05/03/2025;ES0140794001;traspaso_entrada;13,4645;168,23;Gamma Global A FI
+02/06/2025;IE00B03HD191;compra;20,1784;1000,00;Vanguard Global Stock Index Fund EUR Acc
+02/02/2026;IE00B03HD191;venta;8,8468;500,00;Vanguard Global Stock Index Fund EUR Acc

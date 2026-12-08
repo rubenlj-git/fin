@@ -55,6 +55,13 @@ def leer_cartera_ejemplo(base: Path) -> list | None:
     return [{k: (None if pd.isna(v) else v) for k, v in r.items()} for r in df[cols].to_dict("records")]
 
 
+def leer_operaciones_ejemplo(base: Path) -> str | None:
+    """ejemplo/operaciones.csv tal cual, en texto: la web lo lee con el mismo
+    lector que el fichero que sube cada usuario, y lo da como plantilla."""
+    ruta = base / "ejemplo" / "operaciones.csv"
+    return ruta.read_text(encoding="utf-8-sig") if ruta.exists() else None
+
+
 def tipo_de_producto(catalogo: pd.DataFrame) -> pd.Series:
     """Fondo, ETF, Acción o Cripto. Si el catálogo trae la columna 'tipo', manda;
     si no, se deduce de la categoría, la URL (los ETF de Finect van en /etfs/) y
@@ -165,6 +172,7 @@ def cargar(base: str | Path = ".") -> dict:
     return dict(
         ajustes=leer_ajustes(datos),
         cartera_ejemplo=leer_cartera_ejemplo(base),
+        operaciones_ejemplo=leer_operaciones_ejemplo(base),
         nombre_fondo=nombre_fondo,
         carteras_x=carteras_x,
         df_final=df_final,

@@ -71,6 +71,38 @@ otros nombres habituales (`Títulos`, `Precio medio de compra`, `Código ISIN`�
 Un activo que aparezca dos veces se suma. Los que no estén en el catálogo se
 avisan y no se cuentan.
 
+### O el histórico de operaciones
+
+En vez de las posiciones se pueden subir las **operaciones**: la web lo
+reconoce porque lleva una columna `fecha`. Con ellas calcula las posiciones de
+hoy y su coste medio, y además **la historia real**: lo aportado, lo que valía
+la cartera cada día, su rentabilidad descontando las aportaciones, la TIR y lo
+ganado al vender. En «Mi cartera» hay una **plantilla de operaciones**.
+
+```
+fecha;isin;tipo;participaciones;importe;nombre
+02/01/2023;IE00B03HD191;compra;96,1202;3300;Vanguard Global Stock
+03/03/2025;ES0140072028;traspaso_salida;19,5379;168,23;Ábaco Renta Fija Mixta
+05/03/2025;ES0140794001;traspaso_entrada;13,4645;168,23;Gamma Global
+02/02/2026;IE00B03HD191;venta;8,8468;500;Vanguard Global Stock
+```
+
+- **fecha** e **isin** (obligatorios), y **participaciones** o **importe** en
+  euros (mejor las dos; con una sola, la otra sale del valor liquidativo de ese
+  día, o de una columna **precio** si la hay).
+- **tipo**: `compra`, `venta`, `traspaso_salida` o `traspaso_entrada`; también
+  se entienden «suscripción», «reembolso», «aportación»… Sin tipo, en positivo
+  es compra y en negativo, venta.
+- **Compras y ventas** son dinero que entra en la cartera o sale de ella. **Los
+  traspasos** se mueven dentro: no cuentan como aportación ni dejan ganancia
+  realizada, y el coste de lo que sale pasa al fondo de destino (como en los
+  traspasos entre fondos en España). Lo que está en camino entre la salida y la
+  entrada sigue contando en el valor.
+- El coste medio es el ponderado: al vender, la ganancia realizada es el importe
+  menos la parte de coste de esas participaciones.
+- Se guarda en el navegador el fichero entero, para rehacer la historia al
+  volver.
+
 ---
 
 ## Para quien publica la web: los ficheros de `datos/`
@@ -202,15 +234,18 @@ Python al generar la web; la tuya, con el mismo método, en el navegador.
 
 ## La cartera de ejemplo
 
-`herramientas/crear_ejemplo.py` crea la cartera ficticia de `ejemplo/cartera.csv`:
+`herramientas/crear_ejemplo.py` crea una historia ficticia de operaciones en
+`ejemplo/operaciones.csv` y las posiciones que deja en `ejemplo/cartera.csv`:
 10.000 € invertidos el 02/01/2023 con los pesos de la cartera modelo
-Equilibrada (columna `Cartera_3` de `carteras_modelo.csv`), a los precios
-reales de ese día. Un fondo que aún no existía se compra el primer día que
-tiene precio. Se ejecuta de nuevo cuando cambian las carteras modelo
-(`--modelo` y `--importe` para otra cartera u otra cantidad).
+Equilibrada (columna `Cartera_3` de `carteras_modelo.csv`), un traspaso, una
+aportación y una retirada, todo a los precios reales de cada día. Un fondo que
+aún no existía se compra el primer día que tiene precio. Se ejecuta de nuevo
+cuando cambian las carteras modelo (`--modelo` y `--importe` para otra cartera
+u otra cantidad).
 
-El botón «Descargar plantilla» de la web baja esta misma cartera, para
-cambiarle las cifras por las tuyas.
+El botón «Probar con la cartera de ejemplo» carga las operaciones (con su
+historia), y las dos plantillas de la web son estos dos ficheros, para
+cambiarles las cifras por las tuyas.
 
 ---
 

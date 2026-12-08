@@ -589,6 +589,235 @@ function leerCSVCartera(texto){
   return {filas, avisos, errores:[]};
 }
 
+// ═════════════ histórico de operaciones ═════════════
+/* En vez del CSV de posiciones se puede subir uno de operaciones (fecha, isin,
+   tipo, participaciones y/o importe). De él salen las posiciones de hoy, con su
+   coste medio, y además la historia real: lo aportado, lo que valía la cartera
+   cada día, la rentabilidad, la TIR y lo ganado al vender. Todo en el navegador. */
+const ALIAS_OPS = {
+  fecha: ["fecha", "fecha operacion", "fecha de operacion", "fecha valor", "fecha ejecucion", "fecha orden", "date", "dia"],
+  tipo: ["tipo", "operacion", "tipo operacion", "tipo de operacion", "movimiento", "concepto", "sentido", "type"],
+  precio: ["precio", "vl", "valor liquidativo", "precio unitario", "cotizacion", "price"],
+};
+const NOMBRE_TIPO = {compra:"Compra", venta:"Venta", traspaso_entrada:"Traspaso (entrada)", traspaso_salida:"Traspaso (salida)"};
+// En un mismo día, primero lo que sale y luego lo que entra.
+const ORDEN_TIPO = {traspaso_salida:0, venta:1, compra:2, traspaso_entrada:3};
+
+function tipoOperacion(txt, signo){
+  const t = normal(txt).trim();
+  if (/traspas|transfer/.test(t)){
+    if (/entrada|recib|destino|alta|\bin\b/.test(t)) return "traspaso_entrada";
+    if (/salida|envi|origen|baja|\bout\b/.test(t)) return "traspaso_salida";
+    return signo < 0 ? "traspaso_salida" : signo > 0 ? "traspaso_entrada" : null;
+  }
+  if (/vent|reembols|retirad|rescat|sell|vend/.test(t)) return "venta";
+  if (/compr|suscri|aportac|ingres|buy/.test(t)) return "compra";
+  if (!t) return signo < 0 ? "venta" : signo > 0 ? "compra" : null;
+  return null;
+}
+
+/* "02/01/2023", "2/1/23", "02-01-2023" o "2023-01-02" → "2023-01-02". */
+function aFecha(txt){
+  const s = String(txt == null ? "" : txt).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/), a, me, d;
+  if (m){ a = +m[1]; me = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/))){ d = +m[1]; me = +m[2]; a = +m[3]; if (a < 100) a += 2000; }
+  else return null;
+  if (me < 1 || me > 12 || d < 1 || d > 31) return null;
+  return a + "-" + String(me).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+
+/* Índice de la última fecha de precios que no pasa de `iso` (-1 si es anterior a todas). */
+function indiceHasta(iso){
+  let lo = 0, hi = FECHAS.length - 1, r = -1;
+  while (lo <= hi){ const m = (lo + hi) >> 1; if (FECHAS[m] <= iso){ r = m; lo = m + 1; } else hi = m - 1; }
+  return r;
+}
+/* El precio de un activo en una fecha: el último conocido hasta ese día o, si
+   aún no tenía, el primero que tuvo. */
+function precioEn(isin, iso){
+  if (isin === LIQUIDEZ) return 1;
+  const s = SERIES[isin];
+  if (!s) return null;
+  const t = indiceHasta(iso);
+  for (let k = t; k >= 0; k--) if (s[k] != null) return s[k];
+  for (let k = Math.max(t, 0); k < s.length; k++) if (s[k] != null) return s[k];
+  return null;
+}
+
+function cabeceraCSV(texto){
+  const lineas = String(texto || "").replace(/^\uFEFF/, "").split(/\r\n|\n|\r/).filter(l => l.trim());
+  const cab = lineas[0] || "";
+  const cuenta = ch => cab.split(ch).length - 1;
+  const sep = cuenta(";") ? ";" : cuenta("\t") ? "\t" : ",";
+  return {lineas, sep, cab, cols:partirLinea(cab, sep).map(claveCol)};
+}
+/* Un fichero de operaciones se reconoce por tener fecha. */
+const esCSVOperaciones = texto => cabeceraCSV(texto).cols.some(c => c === "fecha" || ALIAS_OPS.fecha.includes(c));
+
+/* Devuelve {ops, errores, avisos}. Una operación:
+   {fecha, isin, tipo, participaciones, importe, nombre}, todo en positivo. */
+function leerCSVOperaciones(texto){
+  const {lineas, sep, cab, cols} = cabeceraCSV(texto);
+  if (lineas.length < 2) return {ops:[], errores:["El fichero está vacío o sólo tiene la cabecera."], avisos:[]};
+  const pos = {};
+  Object.entries(Object.assign({}, ALIAS_CSV, ALIAS_OPS)).forEach(([k, alias]) => {
+    const i = cols.findIndex(c => c === k.replace("_", " ") || alias.includes(c));
+    if (i >= 0) pos[k] = i;
+  });
+  if (pos.fecha == null || pos.isin == null || (pos.participaciones == null && pos.importe == null))
+    return {ops:[], avisos:[], errores:[
+      "No encuentro las columnas. Un fichero de operaciones necesita <code>fecha</code>, <code>isin</code> y <code>participaciones</code> o <code>importe</code> (mejor las dos), y conviene <code>tipo</code> (compra, venta, traspaso_salida, traspaso_entrada). " +
+      "Cabecera leída: <code>" + esc(partirLinea(cab, sep).join(" | ")) + "</code>."]};
+
+  const ops = [], avisos = [], fuera = new Set();
+  for (let n = 1; n < lineas.length; n++){
+    const c = partirLinea(lineas[n], sep);
+    const dato = k => pos[k] == null ? null : c[pos[k]];
+    let isin = String(dato("isin") || "").trim().toUpperCase();
+    if (!isin) continue;
+    if (ALIAS_LIQUIDEZ.includes(isin)) isin = LIQUIDEZ;
+    const dia = aFecha(dato("fecha"));
+    let parts = aNumero(dato("participaciones")), importe = aNumero(dato("importe"));
+    const signo = Math.sign(parts || importe || 0);
+    const tipo = tipoOperacion(dato("tipo"), signo);
+    if (!dia){ avisos.push(`Línea ${n + 1}: fecha no válida (<code>${esc(dato("fecha") || "")}</code>); se ignora.`); continue; }
+    if (!tipo){ avisos.push(`Línea ${n + 1}: no sé si <code>${esc(dato("tipo") || "")}</code> es compra, venta o traspaso; se ignora.`); continue; }
+    if (isin !== LIQUIDEZ && !(porIsin[isin] && SERIES[isin])){ fuera.add(isin); continue; }
+    parts = parts != null ? Math.abs(parts) : null;
+    importe = importe != null ? Math.abs(importe) : null;
+    const precioCSV = aNumero(dato("precio")) ?? aNumero(dato("coste_medio"));
+    const vl = precioCSV > 0 ? precioCSV : precioEn(isin, dia);
+    if (!(parts > 0) && importe > 0 && vl) parts = importe / vl;
+    if (!(importe > 0) && parts > 0 && vl) importe = parts * vl;
+    if (!(parts > 0) || !(importe > 0)){ avisos.push(`Línea ${n + 1} (${esc(isin)}): sin participaciones ni importe válidos; se ignora.`); continue; }
+    ops.push({fecha:dia, isin, tipo, participaciones:parts, importe, nombre:dato("nombre") || "", n});
+  }
+  if (fuera.size) avisos.unshift("No están en el catálogo y sus operaciones no se cuentan: " + [...fuera].map(i => "<code>" + esc(i) + "</code>").join(", ") + ". Comprueba el ISIN en el buscador de arriba.");
+  ops.sort((a, b) => a.fecha.localeCompare(b.fecha) || ORDEN_TIPO[a.tipo] - ORDEN_TIPO[b.tipo] || a.n - b.n);
+  if (!ops.length) return {ops, avisos, errores:["No hay ninguna operación válida en el fichero."]};
+  return {ops, avisos, errores:[]};
+}
+
+/* Las posiciones de hoy a partir de las operaciones, con coste medio
+   ponderado. Una venta deja ganancia realizada (importe − su parte del coste);
+   un traspaso no: su coste pasa al fondo de destino, como en los traspasos
+   entre fondos en España. Marca en cada operación lo que de verdad cuenta
+   (q, importeEf) para que la historia diga lo mismo que las posiciones. */
+function posicionesDeOps(ops){
+  const P = new Map(), avisos = [];
+  let realizadas = 0, poolCoste = 0, poolImporte = 0;
+  ops.forEach(o => {
+    if (!P.has(o.isin)) P.set(o.isin, {participaciones:0, coste:0, nombre:o.nombre});
+    const p = P.get(o.isin);
+    if (o.nombre && !p.nombre) p.nombre = o.nombre;
+    o.ignorada = false; o.q = o.participaciones; o.importeEf = o.importe; o.resultado = null;
+    if (o.tipo === "compra" || o.tipo === "traspaso_entrada"){
+      let coste = o.importe;
+      if (o.tipo === "traspaso_entrada" && poolImporte > 0){
+        const k = Math.min(1, o.importe / poolImporte);
+        coste = poolCoste * k; poolCoste -= coste; poolImporte -= poolImporte * k;
+      }
+      p.participaciones += o.participaciones; p.coste += coste;
+      return;
+    }
+    if (p.participaciones <= 1e-9){
+      avisos.push(`${fecha(o.fecha)} · ${esc(nombreDe(o.isin))}: ${NOMBRE_TIPO[o.tipo].toLowerCase()} de algo que no se tenía; se ignora.`);
+      o.ignorada = true; return;
+    }
+    if (o.participaciones > p.participaciones * (1 + 1e-6)){
+      avisos.push(`${fecha(o.fecha)} · ${esc(nombreDe(o.isin))}: salen más participaciones de las que había (${num(o.participaciones, 4)} de ${num(p.participaciones, 4)}); se cuenta como todo lo que había.`);
+      o.importeEf = o.importe * p.participaciones / o.participaciones;
+      o.q = p.participaciones;
+    }
+    const coste = p.coste * Math.min(1, o.q / p.participaciones);
+    if (o.tipo === "venta"){ o.resultado = o.importeEf - coste; realizadas += o.resultado; }
+    else { poolCoste += coste; poolImporte += o.importeEf; }
+    p.participaciones -= o.q; p.coste -= coste;
+    if (p.participaciones < 1e-9){ p.participaciones = 0; p.coste = 0; }
+  });
+  const filas = [...P.entries()].filter(([, p]) => p.participaciones > 1e-6)
+    .map(([isin, p]) => ({isin, participaciones:p.participaciones, coste_medio:p.coste / p.participaciones, nombre:p.nombre}));
+  return {filas, realizadas, avisos};
+}
+
+/* TIR anual de unos flujos [[fecha, euros]] (negativo lo que entra en la
+   cartera, positivo lo que sale y el valor final), por bisección. */
+function tirAnual(flujos){
+  if (flujos.length < 2) return null;
+  const d0 = Date.parse(flujos[0][0]);
+  const vna = r => flujos.reduce((a, [d, x]) => a + x / Math.pow(1 + r, (Date.parse(d) - d0) / 864e5 / 365), 0);
+  let lo = -0.99, hi = 10, flo = vna(lo), fhi = vna(hi);
+  if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) return null;
+  for (let k = 0; k < 200; k++){
+    const m = (lo + hi) / 2, fm = vna(m);
+    if (Math.abs(fm) < 1e-7) return m;
+    if (flo * fm < 0){ hi = m; fhi = fm; } else { lo = m; flo = fm; }
+  }
+  return (lo + hi) / 2;
+}
+
+/* Día a día desde la primera operación: lo que valía la cartera, lo aportado
+   (compras menos ventas; los traspasos no cuentan) y un índice de rentabilidad
+   que descuenta las aportaciones (rentabilidad ponderada por tiempo). Lo que
+   está en camino entre la salida y la entrada de un traspaso sigue contando. */
+function calcularHistoria(ops, realizadas){
+  const validas = ops.filter(o => !o.ignorada);
+  if (!validas.length) return null;
+  const desde = iso => { let t = indiceHasta(iso); if (t < 0 || FECHAS[t] < iso) t++; return Math.min(Math.max(t, 0), FECHAS.length - 1); };
+  const porDia = new Map();
+  validas.forEach(o => { const t = desde(o.fecha); if (!porDia.has(t)) porDia.set(t, []); porDia.get(t).push(o); });
+  const t0 = Math.min(...porDia.keys());
+  const uds = {}, precio = {};
+  let transito = 0, aportado = 0, bruto = 0, retirado = 0, indice = 1, vPrev = 0;
+  const f = [], valor = [], aport = [], idx = [];
+  for (let t = t0; t < FECHAS.length; t++){
+    let flujo = 0;
+    (porDia.get(t) || []).forEach(o => {
+      precio[o.isin] = o.importeEf / o.q;
+      if (o.tipo === "compra"){ uds[o.isin] = (uds[o.isin] || 0) + o.q; flujo += o.importeEf; bruto += o.importeEf; }
+      else if (o.tipo === "venta"){ uds[o.isin] -= o.q; flujo -= o.importeEf; retirado += o.importeEf; }
+      else if (o.tipo === "traspaso_salida"){ uds[o.isin] -= o.q; transito += o.importeEf; }
+      else { uds[o.isin] = (uds[o.isin] || 0) + o.q; transito = Math.max(0, transito - o.importeEf); }
+    });
+    aportado += flujo;
+    let v = transito;
+    for (const i in uds){
+      if (Math.abs(uds[i]) < 1e-9) continue;
+      const s = SERIES[i];
+      if (s && s[t] != null) precio[i] = s[t];
+      v += uds[i] * (precio[i] || 0);
+    }
+    if (vPrev > 0) indice *= (v - flujo) / vPrev;
+    f.push(FECHAS[t]); valor.push(v); aport.push(aportado); idx.push(indice);
+    vPrev = v;
+  }
+  const n = f.length - 1, anios = diasEntre(f[0], f[n]) / 365.25;
+  const flujos = validas.filter(o => o.tipo === "compra" || o.tipo === "venta")
+    .map(o => [o.fecha, o.tipo === "compra" ? -o.importeEf : o.importeEf]);
+  flujos.push([f[n], valor[n]]);
+  return {
+    f, valor, aportado:aport, indice:idx,
+    aportado_bruto:bruto, retirado, aportado_neto:aportado, valor_hoy:valor[n],
+    ganancia:valor[n] + retirado - bruto, realizadas,
+    twr:idx[n] - 1, twr_anual:anios >= 1 ? Math.pow(idx[n], 1 / anios) - 1 : null,
+    tir:tirAnual(flujos), anios, desde:f[0],
+    operaciones:ops,
+  };
+}
+
+/* Del texto de un CSV de operaciones a {filas, extra, avisos, errores}: lo que
+   necesita cargarFilas, más la historia para pegarla a la cartera. */
+function prepararOperaciones(texto){
+  const L = leerCSVOperaciones(texto);
+  if (L.errores.length) return {errores:L.errores, avisos:L.avisos};
+  const P = posicionesDeOps(L.ops);
+  const avisos = L.avisos.concat(P.avisos);
+  if (!P.filas.length) return {avisos, errores:["Después de todas las operaciones no queda ninguna posición abierta."]};
+  return {filas:P.filas, avisos, errores:[],
+          extra:{operaciones_csv:texto, historia:calcularHistoria(L.ops, P.realizadas)}};
+}
+
 // ---------- backtest con proxy (lo mismo que calculos.py) ----------
 let RETORNOS = null;
 /* pct_change de cada serie rellenada: NaN hasta su primer dato. */
@@ -875,7 +1104,8 @@ function calcularCartera(nombre, filas){
 let avisosCarga = [];      // lo que se enseña arriba de «Mi cartera» tras subir un fichero
 
 function guardarCartera(){
-  try { localStorage.setItem(CLAVE_CARTERA, JSON.stringify({nombre:MI.nombre, filas:MI.filas})); } catch(e){}
+  const g = MI.operaciones_csv ? {nombre:MI.nombre, operaciones_csv:MI.operaciones_csv} : {nombre:MI.nombre, filas:MI.filas};
+  try { localStorage.setItem(CLAVE_CARTERA, JSON.stringify(g)); } catch(e){}
 }
 
 /* Tras cualquier cambio: la cabecera, los fondos del buscador, los destacados
@@ -893,17 +1123,20 @@ function trasCambiarCartera(irA){
 }
 
 function cargarTextoCartera(nombre, texto){
-  const L = leerCSVCartera(texto);
+  // Con columna de fecha es un histórico de operaciones; si no, posiciones.
+  const L = esCSVOperaciones(texto) ? prepararOperaciones(texto) : leerCSVCartera(texto);
   if (L.errores.length){
     // Un fichero mal hecho no tira la cartera que ya hubiera: sólo se avisa.
     avisosCarga = L.errores.map(t => ({t:esc(nombre) + ": " + t, mal:true})).concat(L.avisos.map(t => ({t})));
     trasCambiarCartera("cartera");
     return;
   }
-  cargarFilas(nombre, L.filas, L.avisos, true);
+  cargarFilas(nombre, L.filas, L.avisos, true, L.extra);
 }
 
-function cargarFilas(nombre, filas, avisos, guardar){
+/* extra: lo que se pega a la cartera además de las filas (la historia, si
+   viene de un fichero de operaciones). */
+function cargarFilas(nombre, filas, avisos, guardar, extra){
   if (!filas.some(r => porIsin[r.isin] && SERIES[r.isin])){
     avisosCarga = [{mal:true, t:esc(nombre) + ": ninguna posición está en el catálogo de la web (" +
       filas.map(r => "<code>" + esc(r.isin) + "</code>").join(", ") + "). Comprueba los ISIN en el buscador de arriba."}];
@@ -918,6 +1151,7 @@ function cargarFilas(nombre, filas, avisos, guardar){
       ". Comprueba el ISIN en el buscador de arriba."});
   if (res.ok && res.sinCoste.length)
     avisosCarga.push({t:"Sin coste medio, se cuentan como si no hubieran ganado ni perdido: " + res.sinCoste.map(i => esc(nombreDe(i))).join(", ") + "."});
+  if (res.ok && extra) Object.assign(MI, extra);
   if (res.ok && guardar) guardarCartera();
   trasCambiarCartera("cartera");
 }
@@ -948,9 +1182,15 @@ function leerFicheroCartera(fichero){
 }
 
 // La cartera de ejemplo es sólo para probar: no se recuerda al volver a la web.
-const NOMBRE_EJEMPLO = "Cartera de ejemplo (10.000 € invertidos)";
+const NOMBRE_EJEMPLO = "Cartera de ejemplo";
+const NOMBRES_EJEMPLO_ANTIGUOS = ["Cartera de ejemplo (10.000 € invertidos)"];
 
+/* Con sus operaciones si las hay, para que se vea también la historia. */
 function cargarEjemplo(){
+  if (D.operaciones_ejemplo){
+    const L = prepararOperaciones(D.operaciones_ejemplo);
+    if (!L.errores.length) return cargarFilas(NOMBRE_EJEMPLO, L.filas, L.avisos, false, L.extra);
+  }
   const E = D.cartera_ejemplo || [];
   if (!E.length) return;
   cargarFilas(NOMBRE_EJEMPLO, E.map(r => ({
@@ -958,6 +1198,16 @@ function cargarEjemplo(){
     coste_medio:vale(r.coste_medio) ? +r.coste_medio : null, nombre:r.nombre || ""})), [], false);
 }
 
+function descargarCSV(texto, nombre){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + texto.replace(/^\uFEFF/, "")], {type:"text/csv;charset=utf-8"}));
+  a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+/* La plantilla de operaciones: las del ejemplo. */
+function descargarPlantillaOps(){
+  descargarCSV(D.operaciones_ejemplo || "fecha;isin;tipo;participaciones;importe;nombre\n", "plantilla_operaciones.csv");
+}
 /* La plantilla: la cartera de ejemplo, para cambiarle las cifras. Sin ella,
    tres activos del catálogo y la liquidez. */
 function descargarPlantilla(){
@@ -967,10 +1217,7 @@ function descargarPlantilla(){
     : FONDOS.filter(f => f.isin !== LIQUIDEZ && SERIES[f.isin]).slice(0, 3)
         .map((f, k) => [f.isin, num(10 * (k + 1), 4), num(ultimoVL(f.isin) * 0.9, 4), f.nombre_fondo].join(";"))
         .concat(["EUR;1500;1;Liquidez"]));
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["﻿" + filas.join("\n")], {type:"text/csv;charset=utf-8"}));
-  a.download = "plantilla_cartera.csv";
-  document.body.appendChild(a); a.click(); a.remove();
+  descargarCSV(filas.join("\n"), "plantilla_cartera.csv");
 }
 
 function pintarBotonCartera(){
@@ -990,16 +1237,19 @@ function renderSubir(){
     avisosHtml() +
     `<div class="subir" id="zona-subir">
       <h2>Analiza tu cartera</h2>
-      <p>Sube un fichero CSV con tus posiciones y verás su evolución, sus caídas, el reparto por categoría y riesgo y cómo queda frente a las carteras modelo, con los precios del catálogo de esta web (${FONDOS.filter(f => f.isin !== LIQUIDEZ).length} activos, hasta el ${fecha(D.meta.ultimo_vl)}).</p>
+      <p>Sube un fichero CSV con tus posiciones —o con tus operaciones, para ver también tu historia real— y verás su evolución, sus caídas, el reparto por categoría y riesgo y cómo queda frente a las carteras modelo, con los precios del catálogo de esta web (${FONDOS.filter(f => f.isin !== LIQUIDEZ).length} activos, hasta el ${fecha(D.meta.ultimo_vl)}).</p>
       <p class="nota" style="margin:0"><b>El fichero no sale de tu navegador.</b> Se calcula aquí mismo y se recuerda en este navegador para la próxima vez; «Quitar» lo borra.</p>
       <div class="botones">
         <button type="button" class="boton" id="btn-subir">Elegir fichero CSV</button>
         ${hayEjemplo ? '<button type="button" class="boton sec" id="btn-ejemplo">Probar con la cartera de ejemplo</button>' : ""}
-        <button type="button" class="boton sec" id="btn-plantilla">Descargar plantilla</button>
+        <button type="button" class="boton sec" id="btn-plantilla">Plantilla de posiciones</button>
+        <button type="button" class="boton sec" id="btn-plantilla-ops">Plantilla de operaciones</button>
       </div>
       <p class="nota" style="margin:0">También puedes arrastrar el fichero hasta este recuadro.</p>
     </div>
     <h3>Cómo tiene que ser el CSV</h3>
+    <p class="nota">Vale de dos maneras: <b>posiciones</b> (lo que tienes hoy) u <b>operaciones</b> (tus compras, ventas y traspasos, con su fecha). La web distingue cuál es por la columna <code>fecha</code>.</p>
+    <h3>Posiciones</h3>
     <p class="nota">Una fila por activo. Separado por <code>;</code> o por <code>,</code>, con coma o punto decimal: se reconoce solo.</p>
     <div class="tabla-wrap formato"><table><thead><tr><th>isin</th><th>participaciones</th><th>coste_medio</th><th>nombre</th></tr></thead><tbody>
       <tr><td>IE00B03HD191</td><td>96,1202</td><td>34,332</td><td>Vanguard Global Stock</td></tr>
@@ -1012,11 +1262,25 @@ function renderSubir(){
       <li><b>coste_medio</b> (opcional): el precio medio de compra, para calcular lo ganado. También vale <code>invertido</code>, lo pagado en total.</li>
       <li><b>nombre</b> (opcional): sólo para reconocer las filas.</li>
     </ul>
+    <h3>Operaciones</h3>
+    <p class="nota">Una fila por operación, en cualquier orden. Con ellas la web calcula tus posiciones de hoy y su coste medio, y además <b>tu historia real</b>: lo que has aportado, lo que valía tu cartera cada día, su rentabilidad descontando las aportaciones, la TIR y lo ganado al vender.</p>
+    <div class="tabla-wrap formato"><table><thead><tr><th>fecha</th><th>isin</th><th>tipo</th><th>participaciones</th><th>importe</th><th>nombre</th></tr></thead><tbody>
+      <tr><td>02/01/2023</td><td>IE00B03HD191</td><td>compra</td><td>96,1202</td><td>3300</td><td>Vanguard Global Stock</td></tr>
+      <tr><td>03/03/2025</td><td>ES0140072028</td><td>traspaso_salida</td><td>19,5379</td><td>168,23</td><td>Ábaco Renta Fija Mixta</td></tr>
+      <tr><td>05/03/2025</td><td>ES0140794001</td><td>traspaso_entrada</td><td>13,4645</td><td>168,23</td><td>Gamma Global</td></tr>
+      <tr><td>02/02/2026</td><td>IE00B03HD191</td><td>venta</td><td>8,8468</td><td>500</td><td>Vanguard Global Stock</td></tr>
+    </tbody></table></div>
+    <ul class="nota">
+      <li><b>fecha</b>, <b>isin</b> (obligatorios) y <b>participaciones</b> o <b>importe</b> en euros (mejor las dos; con una sola, la otra sale del valor liquidativo de ese día).</li>
+      <li><b>tipo</b>: <code>compra</code>, <code>venta</code>, <code>traspaso_salida</code> o <code>traspaso_entrada</code> (también se entienden «suscripción», «reembolso»…). Sin tipo, en positivo es compra y en negativo, venta.</li>
+      <li><b>Compras y ventas</b> son dinero que entra en la cartera o sale de ella. <b>Los traspasos</b> se mueven dentro: no cuentan como aportación ni dejan ganancia realizada, y su coste pasa al fondo de destino.</li>
+    </ul>
     <p class="nota">Mientras, el resto de la web funciona sin cartera: Novedades, Análisis y Backtest, con el simulador y las carteras modelo.</p>`;
 
   el("btn-subir").addEventListener("click", () => el("fichero-cartera").click());
   if (hayEjemplo) el("btn-ejemplo").addEventListener("click", cargarEjemplo);
   el("btn-plantilla").addEventListener("click", descargarPlantilla);
+  el("btn-plantilla-ops").addEventListener("click", descargarPlantillaOps);
   const z = el("zona-subir");
   ["dragenter", "dragover"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add("encima"); }));
   ["dragleave", "drop"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove("encima"); }));
@@ -1029,19 +1293,80 @@ const avisosHtml = () => avisosCarga.map(a => `<div class="aviso-carga${a.mal ? 
 function recuperarCartera(){
   let g = null;
   try { g = JSON.parse(localStorage.getItem(CLAVE_CARTERA) || "null"); } catch(e){}
-  if (!g || !Array.isArray(g.filas) || !g.filas.length) return;
-  if (g.nombre === NOMBRE_EJEMPLO){                    // de versiones anteriores, que sí la guardaban
+  if (!g || !((Array.isArray(g.filas) && g.filas.length) || g.operaciones_csv)) return;
+  if (g.nombre === NOMBRE_EJEMPLO || NOMBRES_EJEMPLO_ANTIGUOS.includes(g.nombre)){   // de versiones anteriores, que sí la guardaban
     try { localStorage.removeItem(CLAVE_CARTERA); } catch(e){}
     return;
   }
-  const res = calcularCartera(g.nombre || "Cartera", g.filas);
+  let filas = g.filas, extra = null;
+  if (g.operaciones_csv){
+    const L = prepararOperaciones(g.operaciones_csv);
+    if (L.errores.length) return;
+    filas = L.filas; extra = L.extra;
+  }
+  const res = calcularCartera(g.nombre || "Cartera", filas);
   if (!res.ok){ quitarDatosCartera(); return; }
+  if (extra) Object.assign(MI, extra);
   if (res.fuera.length) avisosCarga = [{t:"No están en el catálogo y no se cuentan: " + res.fuera.map(r => "<code>" + esc(r.isin) + "</code>").join(", ") + "."}];
 }
 
 // ═══════════════════════ 1 · CARTERA ═══════════════════════
 const vistasEvol = () => ["Tu cartera desde " + anioBT(), "Rentabilidad por año"];
 let vistaEvol = 0;
+
+
+/* ---------- tu historia real (si se subieron operaciones) ---------- */
+const VISTAS_HIST = ["Valor y aportado", "Rentabilidad"];
+let vistaHist = 0;
+
+function htmlHistoria(Hs){
+  if (!Hs) return "";
+  const ops = Hs.operaciones.filter(o => !o.ignorada);
+  const filas = ops.slice().reverse().map(o => `<tr>
+      <td>${fecha(o.fecha)}</td><td style="text-align:left;white-space:normal">${esc(nombreDe(o.isin))}</td>
+      <td style="text-align:left">${NOMBRE_TIPO[o.tipo]}</td><td>${num(o.q, 4)}</td><td>${eur(o.importeEf, 2)}</td>
+      <td class="${o.resultado == null ? "" : o.resultado >= 0 ? "pos" : "neg"}">${o.resultado == null ? "" : eur(o.resultado, 2)}</td></tr>`).join("");
+  return `
+    <h2>Tu historia real</h2>
+    <p class="nota">Con tus operaciones desde el ${fecha(Hs.desde)}: lo que has aportado y lo que ha valido tu cartera de verdad, con sus compras, ventas y traspasos.</p>
+    <div class="tarjetas">
+      ${tarjeta("Aportado", eur(Hs.aportado_bruto, 0), "neu")}
+      ${tarjeta("Retirado", eur(Hs.retirado, 0), "neu")}
+      ${tarjeta("Valor hoy", eur(Hs.valor_hoy, 0), "acc")}
+      ${tarjeta("Ganancia total", (Hs.ganancia >= 0 ? "+" : "") + eur(Hs.ganancia, 0), tonoDe(Hs.ganancia))}
+      ${tarjeta("TIR anual", vale(Hs.tir) ? pct(Hs.tir, 2) : "—", tonoDe(Hs.tir))}
+      ${tarjeta("Rentabilidad" + (vale(Hs.twr_anual) ? " anual" : ""), pct(vale(Hs.twr_anual) ? Hs.twr_anual : Hs.twr, 2), tonoDe(Hs.twr))}
+      ${tarjeta("Ganado al vender", eur(Hs.realizadas, 0), tonoDe(Hs.realizadas))}
+      ${tarjeta("Operaciones", num(ops.length, 0), "neu")}
+    </div>
+    <p class="nota"><b>Ganancia total</b>: lo que vale hoy más lo retirado, menos lo aportado. <b>TIR</b>: la rentabilidad anual de tu dinero, teniendo en cuenta cuándo entró y salió cada euro. <b>Rentabilidad</b>: la de la cartera, sin que las aportaciones la muevan${vale(Hs.twr_anual) ? `, anualizada (en total, ${pct(Hs.twr, 1)})` : ""}. <b>Ganado al vender</b>: ventas menos su coste medio; los traspasos no cuentan.</p>
+    ${selector("sel-hist", VISTAS_HIST, VISTAS_HIST[vistaHist], "Ver")}
+    ${grafDiv("g-hist", H(300,420))}
+    <details class="plegable menor"><summary>Tus operaciones <small style="color:var(--tinta-3);font-weight:500">· ${ops.length}, de la más reciente a la más antigua</small></summary><div>
+      <div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th style="text-align:left">Activo</th><th style="text-align:left">Tipo</th><th>Participaciones</th><th>Importe</th><th>Ganado al vender</th></tr></thead>
+      <tbody>${filas}</tbody></table></div></div></details>`;
+}
+
+function pintarHistoria(Hs){
+  if (!Hs || !el("g-hist")) return;
+  const L = BASE_LAYOUT();
+  L.showlegend = true; L.legend = {orientation:"h", y:-0.14, x:0, font:{size: movil() ? 9 : 11}};
+  if (vistaHist === 1){
+    L.yaxis = Object.assign({}, L.yaxis, {tickformat:".0%", zeroline:true});
+    L.xaxis = Object.assign({}, L.xaxis, {tickformat:"%m/%Y", hoverformat:"%d/%m/%Y"});
+    pintar("g-hist", [{x:Hs.f, y:Hs.indice.map(v => v - 1), name:"Rentabilidad de tu cartera", type:"scatter", mode:"lines",
+      line:{color:COLOR_TOTAL(), width:2.2}, hovertemplate:"%{y:.2%}<extra></extra>"}], L);
+    return;
+  }
+  // Sombreado entre lo aportado y el valor: lo ganado (o perdido).
+  L.xaxis = Object.assign({}, L.xaxis, {tickformat:"%m/%Y", hoverformat:"%d/%m/%Y"});
+  pintar("g-hist", [
+    {x:Hs.f, y:Hs.aportado, name:"Aportado neto", type:"scatter", mode:"lines", line:{color:varCSS("--tinta-3"), width:1.6, dash:"dot", shape:"hv"},
+     hovertemplate:eurT("y", 0) + "<extra>Aportado neto</extra>"},
+    {x:Hs.f, y:Hs.valor, name:"Valor", type:"scatter", mode:"lines", line:{color:COLOR_TOTAL(), width:2.4},
+     fill:"tonexty", fillcolor:"rgba(15,118,110,.10)", hovertemplate:eurT("y", 0) + "<extra>Valor</extra>"},
+  ], L);
+}
 
 function renderCartera(){
   if (!MI) return renderSubir();
@@ -1058,6 +1383,7 @@ function renderCartera(){
     </div>
     <p class="nota">Calculada en tu navegador con los valores liquidativos descargados el <b>${fh(D.meta.actualizado)}</b> · último VL del ${fecha(D.meta.ultimo_vl)}. El fichero no sale de aquí: se recuerda en este navegador hasta que lo quites.</p>
     ${panelResumen(R)}
+    ${htmlHistoria(MI.historia)}
 
     <h2>Evolución cartera</h2>
     ${selector("sel-evol", VISTAS_EVOL, VISTAS_EVOL[vistaEvol], "Ver")}
@@ -1125,6 +1451,8 @@ function renderCartera(){
       (bloques.length ? " Cada línea acaba en lo que vale hoy: el total, tu renta variable y el resto (renta fija, mixtos, alternativos y liquidez)." + NOTA_BLOQUES : "");
   };
   pintarEvolucion();
+  pintarHistoria(MI.historia);
+  alSeleccionar("sel-hist", v => { vistaHist = VISTAS_HIST.indexOf(v); pintarHistoria(MI.historia); });
   alSeleccionar("sel-evol", v => { vistaEvol = VISTAS_EVOL.indexOf(v); pintarEvolucion(); });
 
   // treemap de posiciones

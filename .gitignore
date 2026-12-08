@@ -9,3 +9,11 @@ _original/
 
 # Configuración local de Claude Code
 .claude/
+
+# Seguimiento de fondos (otro proyecto en la misma carpeta): no se publica
+00-INFORME-ACTUAL.html
+informes/
+operativa/
+seguimiento/
+datos/investigacion/
+datos/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json
