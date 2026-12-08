@@ -126,9 +126,10 @@ const fh = iso => {
                                 hour:"2-digit", minute:"2-digit"});
 };
 el("cab-act").textContent = "Actualizado " + fh(D.meta.actualizado);
-el("cab-titulo").textContent = (D.config && D.config.titulo) || "Finanzas";
-if (URL_WORKFLOW) el("actualizar").href = URL_WORKFLOW; else el("actualizar").style.display = "none";
-if (URL_INFORME) el("descargar").href = URL_INFORME; else el("descargar").style.display = "none";
+el("cab-titulo").textContent = (D.config && D.config.titulo) || "Investia";
+// Ocultos en la plantilla: solo salen si hay enlace.
+if (URL_WORKFLOW){ el("actualizar").href = URL_WORKFLOW; el("actualizar").hidden = false; }
+if (URL_INFORME){ el("descargar").href = URL_INFORME; el("descargar").hidden = false; }
 if (CONFIG.titulo) document.title = CONFIG.titulo;
 /* Un icono por pestaña: maletín, escalera, barras y reloj hacia atrás. */
 const ICONOS_TAB = {

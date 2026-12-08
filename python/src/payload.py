@@ -394,7 +394,7 @@ def construir(d: dict) -> dict:
 
     aj = d.get("ajustes", {})
     P["config"] = {
-        "titulo": aj.get("titulo") or "Finanzas",
+        "titulo": aj.get("titulo") or "Investia",
         "url_actualizar": aj.get("url_actualizar", ""),
         "url_descargar": aj.get("url_descargar", ""),
         # El rango y el ancho de banda del proxy, los mismos que en Python.

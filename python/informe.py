@@ -46,6 +46,18 @@ ETIQUETA_PLOTLY = "<script>/*__PLOTLY__*/</script>"
 ETIQUETA_DATOS = "<script>const D = /*__PAYLOAD__*/;</script>"
 
 
+def actualizado(iso: str) -> str:
+    """«Actualizado 08/12/2026, 17:22» en hora de Madrid, como lo escribe la web."""
+    try:
+        from zoneinfo import ZoneInfo
+        hora = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        if hora.tzinfo is not None:
+            hora = hora.astimezone(ZoneInfo("Europe/Madrid"))
+        return "Actualizado " + hora.strftime("%d/%m/%Y, %H:%M")
+    except Exception:
+        return ""                      # la web la escribe al cargar
+
+
 def publicar_web(plantilla: str, plotly_js: str, datos_json: str, generado: str, carpeta: Path) -> None:
     """index.html con Plotly y los datos en ficheros aparte."""
     carpeta = Path(carpeta)
@@ -89,8 +101,13 @@ def generar(base: Path = RAIZ, destino: Path | None = None, web: Path | None = N
     # `</script>` dentro del JSON cerraría la etiqueta antes de tiempo.
     datos_json = json.dumps(P, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
+    for marca in ("__TITULO__", "__ACTUALIZADO__"):
+        if marca not in plantilla:
+            sys.exit(f"La plantilla ha cambiado: no encuentro {marca}")
+    # El título y la fecha van ya escritos: se ven antes de que lleguen los datos.
     plantilla = (plantilla
-                 .replace("<title>Finanzas</title>", f"<title>{escape(P['config']['titulo'])}</title>")
+                 .replace("__TITULO__", escape(P["config"]["titulo"]))
+                 .replace("__ACTUALIZADO__", escape(actualizado(P["meta"]["actualizado"])))
                  .replace("/*__CSS__*/", estilos.rstrip("\n"))
                  .replace("/*__APP__*/", app_js))
     html = plantilla.replace("/*__PLOTLY__*/", plotly_js).replace("/*__PAYLOAD__*/", datos_json)
