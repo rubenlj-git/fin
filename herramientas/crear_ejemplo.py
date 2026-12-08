@@ -8,19 +8,24 @@ Escribe en ejemplo/:
   · cartera.csv      las posiciones que quedan después, con su coste medio: la
                      "Plantilla de posiciones".
 
-Los pesos son los de una de las carteras modelo (datos/carteras_modelo.csv; por
-defecto la Equilibrada, columna Cartera_3) y cada operación se hace al valor
-liquidativo real de su fecha, así que todo cuadra con los precios de NAV.json.
+Es una cartera 80/20:
+  · 80 % renta variable: el 80 % de ese tramo en el Vanguard Global Stock y el
+    20 % en el Vanguard Emerging Markets (64 % y 16 % del total).
+  · 20 % el resto: a partes iguales entre todos los fondos de las carteras
+    modelo (datos/carteras_modelo.csv) que no son renta variable —liquidez,
+    monetarios, renta fija, mixtos y alternativos—.
+Cada operación se hace al valor liquidativo real de su fecha, así que todo
+cuadra con los precios de NAV.json.
 
 La historia:
-  · 02/01/2023  se invierten 10.000 € con los pesos de la cartera modelo. Un
-                fondo que aún no existía se compra el primer día que tiene precio.
-  · 03/03/2025  traspaso de la mitad de Ábaco Renta Fija Mixta a Gamma Global
-                (sale el 03/03 y entra el 05/03, como un traspaso de verdad).
+  · 02/01/2023  se invierten 10.000 € con esos pesos. Un fondo que aún no
+                existía se compra el primer día que tiene precio.
+  · 03/03/2025  traspaso de la mitad del BrightGate Global Income al Carmignac
+                Credit (sale el 03/03 y entra el 05/03, como uno de verdad).
   · 02/06/2025  se aportan 1.000 € más al Vanguard Global Stock.
   · 02/02/2026  se retiran 500 € del Vanguard Global Stock.
 
-    python herramientas/crear_ejemplo.py --modelo Cartera_2 --importe 5000
+    python herramientas/crear_ejemplo.py --importe 5000
 """
 
 import argparse
@@ -38,7 +43,9 @@ from lectura import leer_csv  # noqa: E402
 FECHA_COMPRA = "2023-01-02"
 LIQUIDEZ = "EUR"
 GLOBAL = "IE00B03HD191"                       # Vanguard Global Stock
-TRASPASO = ("ES0140072028", "ES0140794001")   # de Ábaco Renta Fija Mixta a Gamma Global
+EMERGENTES = "IE0031786696"                   # Vanguard Emerging Markets
+RENTA_VARIABLE, PARTE_EMERGENTES = 0.80, 0.20  # 80/20, y dentro del 80, 20 % emergentes
+TRASPASO = ("LU0942882589", "LU1623762843")   # de BrightGate Global Income a Carmignac Credit
 FECHAS_TRASPASO = ("2025-03-03", "2025-03-05")
 APORTACION = ("2025-06-02", 1000)
 RETIRADA = ("2026-02-02", 500)
@@ -52,7 +59,7 @@ def partes(x: float) -> str:
     return f"{x:.4f}".replace(".", ",")
 
 
-def main(modelo: str, importe: float) -> None:
+def main(importe: float) -> None:
     nav = pd.read_json(DATOS / "NAV.json", orient="records")
     nav = nav.drop(columns="_updated", errors="ignore").set_index("date")
     nav.index = pd.to_datetime(nav.index)
@@ -63,11 +70,15 @@ def main(modelo: str, importe: float) -> None:
     nombres = dict(zip(catalogo["isin"], catalogo["nombre_fondo"]))
     nombres[LIQUIDEZ] = "Liquidez"
 
-    modelos = pd.read_csv(DATOS / "carteras_modelo.csv", sep=";", encoding="utf-8-sig").set_index("isin")
-    if modelo not in modelos.columns:
-        sys.exit(f"No hay una columna {modelo!r} en carteras_modelo.csv: {', '.join(modelos.columns)}")
-    pesos = modelos[modelo].dropna()
-    pesos = pesos[pesos > 0] / pesos[pesos > 0].sum()
+    categorias = dict(zip(catalogo["isin"], catalogo["categoria"].fillna("")))
+    modelos = pd.read_csv(DATOS / "carteras_modelo.csv", sep=";", encoding="utf-8-sig")
+    # Todo lo que no es renta variable; la liquidez no está en el catálogo, pero cuenta.
+    renta_fija = [i for i in modelos["isin"]
+                  if i == LIQUIDEZ or (i in categorias and not str(categorias[i]).startswith("Renta variable"))]
+    if not renta_fija:
+        sys.exit("No hay fondos que no sean de renta variable en carteras_modelo.csv.")
+    pesos = pd.Series({GLOBAL: RENTA_VARIABLE * (1 - PARTE_EMERGENTES), EMERGENTES: RENTA_VARIABLE * PARTE_EMERGENTES,
+                       **{i: (1 - RENTA_VARIABLE) / len(renta_fija) for i in renta_fija}})
 
     def precio(isin: str, dia: str):
         """El último precio hasta ese día o, si el fondo es posterior, el primero que tiene."""
@@ -142,14 +153,13 @@ def main(modelo: str, importe: float) -> None:
 
     aportado = sum(o["importe"] for o in ops if o["tipo"] == "compra")
     retirado = sum(o["importe"] for o in ops if o["tipo"] == "venta")
-    print(f"ejemplo/operaciones.csv  ·  {len(ops)} operaciones  ·  pesos de {modelo}")
+    print(f"ejemplo/operaciones.csv  ·  {len(ops)} operaciones  ·  80/20 con {len(renta_fija)} fondos en el 20 %")
     print(f"ejemplo/cartera.csv      ·  {len(cartera)} posiciones")
     print(f"Aportado {aportado:,.0f} €  ·  retirado {retirado:,.0f} €".replace(",", "."))
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Crea la cartera de ejemplo.")
-    ap.add_argument("--modelo", default="Cartera_3", help="columna de carteras_modelo.csv (por defecto Cartera_3, la Equilibrada)")
     ap.add_argument("--importe", type=float, default=10000, help="euros de la primera inversión (por defecto 10.000)")
     a = ap.parse_args()
-    main(a.modelo, a.importe)
+    main(a.importe)

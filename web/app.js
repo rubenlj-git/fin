@@ -1252,8 +1252,8 @@ function renderSubir(){
     <h3>Posiciones</h3>
     <p class="nota">Una fila por activo. Separado por <code>;</code> o por <code>,</code>, con coma o punto decimal: se reconoce solo.</p>
     <div class="tabla-wrap formato"><table><thead><tr><th>isin</th><th>participaciones</th><th>coste_medio</th><th>nombre</th></tr></thead><tbody>
-      <tr><td>IE00B03HD191</td><td>96,1202</td><td>34,332</td><td>Vanguard Global Stock</td></tr>
-      <tr><td>LU1623762843</td><td>2,4239</td><td>123,77</td><td>Carmignac Pf Credit</td></tr>
+      <tr><td>IE00B03HD191</td><td>197,7466</td><td>35,8192</td><td>Vanguard Global Stock</td></tr>
+      <tr><td>LU1623762843</td><td>1,3468</td><td>123,7535</td><td>Carmignac Pf Credit</td></tr>
       <tr><td>EUR</td><td>1500</td><td>1</td><td>Liquidez</td></tr>
     </tbody></table></div>
     <ul class="nota">
@@ -1265,9 +1265,9 @@ function renderSubir(){
     <h3>Operaciones</h3>
     <p class="nota">Una fila por operación, en cualquier orden. Con ellas la web calcula tus posiciones de hoy y su coste medio, y además <b>tu historia real</b>: lo que has aportado, lo que valía tu cartera cada día, su rentabilidad descontando las aportaciones, la TIR y lo ganado al vender.</p>
     <div class="tabla-wrap formato"><table><thead><tr><th>fecha</th><th>isin</th><th>tipo</th><th>participaciones</th><th>importe</th><th>nombre</th></tr></thead><tbody>
-      <tr><td>02/01/2023</td><td>IE00B03HD191</td><td>compra</td><td>96,1202</td><td>3300</td><td>Vanguard Global Stock</td></tr>
-      <tr><td>03/03/2025</td><td>ES0140072028</td><td>traspaso_salida</td><td>19,5379</td><td>168,23</td><td>Ábaco Renta Fija Mixta</td></tr>
-      <tr><td>05/03/2025</td><td>ES0140794001</td><td>traspaso_entrada</td><td>13,4645</td><td>168,23</td><td>Gamma Global</td></tr>
+      <tr><td>02/01/2023</td><td>IE00B03HD191</td><td>compra</td><td>186,415</td><td>6400</td><td>Vanguard Global Stock</td></tr>
+      <tr><td>03/03/2025</td><td>LU0942882589</td><td>traspaso_salida</td><td>0,4479</td><td>68,09</td><td>BrightGate Global Income</td></tr>
+      <tr><td>05/03/2025</td><td>LU1623762843</td><td>traspaso_entrada</td><td>0,4491</td><td>68,09</td><td>Carmignac Pf Credit</td></tr>
       <tr><td>02/02/2026</td><td>IE00B03HD191</td><td>venta</td><td>8,8468</td><td>500</td><td>Vanguard Global Stock</td></tr>
     </tbody></table></div>
     <ul class="nota">

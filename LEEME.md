@@ -48,8 +48,8 @@ Una fila por activo. Se puede hacer con Excel, LibreOffice o Google Sheets
 
 ```
 isin;participaciones;coste_medio;nombre
-IE00B03HD191;96,1202;34,332;Vanguard Global Stock Index
-LU1623762843;2,4239;123,77;Carmignac Portfolio Credit
+IE00B03HD191;197,7466;35,8192;Vanguard Global Stock Index
+LU1623762843;1,3468;123,7535;Carmignac Portfolio Credit
 EUR;1500;1;Liquidez
 ```
 
@@ -81,9 +81,9 @@ ganado al vender. En «Mi cartera» hay una **plantilla de operaciones**.
 
 ```
 fecha;isin;tipo;participaciones;importe;nombre
-02/01/2023;IE00B03HD191;compra;96,1202;3300;Vanguard Global Stock
-03/03/2025;ES0140072028;traspaso_salida;19,5379;168,23;Ábaco Renta Fija Mixta
-05/03/2025;ES0140794001;traspaso_entrada;13,4645;168,23;Gamma Global
+02/01/2023;IE00B03HD191;compra;186,415;6400;Vanguard Global Stock
+03/03/2025;LU0942882589;traspaso_salida;0,4479;68,09;BrightGate Global Income
+05/03/2025;LU1623762843;traspaso_entrada;0,4491;68,09;Carmignac Portfolio Credit
 02/02/2026;IE00B03HD191;venta;8,8468;500;Vanguard Global Stock
 ```
 
@@ -236,12 +236,13 @@ Python al generar la web; la tuya, con el mismo método, en el navegador.
 
 `herramientas/crear_ejemplo.py` crea una historia ficticia de operaciones en
 `ejemplo/operaciones.csv` y las posiciones que deja en `ejemplo/cartera.csv`:
-10.000 € invertidos el 02/01/2023 con los pesos de la cartera modelo
-Equilibrada (columna `Cartera_3` de `carteras_modelo.csv`), un traspaso, una
-aportación y una retirada, todo a los precios reales de cada día. Un fondo que
-aún no existía se compra el primer día que tiene precio. Se ejecuta de nuevo
-cuando cambian las carteras modelo (`--modelo` y `--importe` para otra cartera
-u otra cantidad).
+una cartera 80/20 con 10.000 € invertidos el 02/01/2023 —el 80 % en renta
+variable (64 % Vanguard Global Stock y 16 % Vanguard Emerging Markets) y el
+20 % a partes iguales entre todos los fondos de `carteras_modelo.csv` que no
+son renta variable: liquidez, monetarios, renta fija, mixtos y alternativos—,
+un traspaso, una aportación y una retirada, todo a los precios reales de cada
+día. Se ejecuta de nuevo cuando cambian los fondos de las carteras modelo
+(`--importe` para otra cantidad).
 
 El botón «Probar con la cartera de ejemplo» carga las operaciones (con su
 historia), y las dos plantillas de la web son estos dos ficheros, para
