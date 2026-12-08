@@ -195,22 +195,27 @@ function retornosAnuales(f, v){
 
 /* Barras por año: verde si gana, rojo si pierde. `mediana`, si se pasa, es otra
    serie {anio: r} que se pinta al lado en gris. */
-function graficoAnual(id, anios, nombre, mediana, nombreMediana){
+/* extras: más series de barras, [{nombre, valores:{año: r}, color}]. Con
+   ellas, cada serie lleva su color en vez de verde/rojo según el signo. */
+function graficoAnual(id, anios, nombre, mediana, nombreMediana, extras){
   if (!anios.length) return sinGrafico(id, "Sin histórico suficiente.");
+  extras = (extras || []).filter(e => e && e.valores);
   const x = anios.map(a => a.anio + (a.parcial ? "*" : "") + (a.enCurso ? " YTD" : ""));
   const barra = (n, y, color) => ({type:"bar", name:n, x, y, marker:{color}, text:y.map(r => vale(r) ? pct(r, 1) : ""),
     textposition:"outside", cliponaxis:false, textfont:{size: movil() ? 9 : 11}, hovertemplate:"%{text}<extra>" + esc(n) + "</extra>"});
   const pos = varCSS("--pos"), neg = varCSS("--neg");
-  const datos = [barra(nombre, anios.map(a => a.r), anios.map(a => a.r >= 0 ? pos : neg))];
+  const datos = [barra(nombre, anios.map(a => a.r), extras.length ? COLOR_TOTAL() : anios.map(a => a.r >= 0 ? pos : neg))];
   if (mediana) datos.push(barra(nombreMediana, anios.map(a => mediana[a.anio] ?? null), varCSS("--tinta-3")));
+  extras.forEach(e => datos.push(barra(e.nombre, anios.map(a => e.valores[a.anio] ?? null), e.color)));
+  const leyenda = !!mediana || extras.length > 0;
   const todos = [].concat(...datos.map(d => d.y)).filter(vale);
   const alto = Math.max(0, ...todos), bajo = Math.min(0, ...todos), aire = (alto - bajo) * 0.14 || 0.01;
   const L = BASE_LAYOUT();
   L.barmode = "group"; L.hovermode = "closest";
-  L.showlegend = !!mediana; L.legend = {orientation:"h", y:-0.18, x:0, font:{size: movil() ? 9 : 11}};
+  L.showlegend = leyenda; L.legend = {orientation:"h", y:-0.18, x:0, font:{size: movil() ? 9 : 11}};
   L.xaxis = {type:"category", showgrid:false, tickfont:{size: movil() ? 9 : 11}};
   L.yaxis = Object.assign({}, L.yaxis, {tickformat:".0%", range:[bajo - (bajo < 0 ? aire : 0), alto + aire], zeroline:true});
-  L.margin = {l: movil() ? 34 : 46, r:10, t:16, b: mediana ? 56 : 32};
+  L.margin = {l: movil() ? 34 : 46, r:10, t:16, b: leyenda ? 56 : 32};
   pintar(id, datos, L);
 }
 
@@ -466,6 +471,10 @@ function panelResumen(R){
 const CLAVE_CARTERA = "finanzas-cartera";
 const LIQUIDEZ = "EUR";
 const ES_RV = c => String(c || "").startsWith("Renta variable");
+// Colores de la evolución por bloques: el total, la renta variable y el resto.
+const COLOR_TOTAL = () => varCSS("--teal");
+const COLOR_RV = () => "#c8662b";
+const COLOR_RESTO = () => "#4c78a8";
 const bloqueDe = c => !c ? "Otros" : ES_RV(c) ? "Renta variable" : c;
 const CAMPOS_POS = ["Participaciones", "Coste_medio", "Posición", "Posición_ini", "Var", "% Var", "Perc_posicion"];
 const MODELOS = {comparativa: D.ejemplos.comparativa, carteras: D.ejemplos.carteras.slice()};
@@ -1070,25 +1079,47 @@ function renderCartera(){
 
   // La evolución es la del Backtest, puesta en euros para que acabe en la
   // posición actual: la cartera de hoy hacia atrás, sin aportaciones.
+  // Además del total, la renta variable y el resto por separado, cada uno con
+  // sus propios pesos de hoy. Sólo si la cartera tiene de los dos.
+  const valorRV = S.posiciones.filter(p => porIsin[p.isin] && ES_RV(porIsin[p.isin].categoria)).reduce((a, p) => a + (p["Posición"] || 0), 0);
+  const bloques = (D.backtest.rv && D.backtest.rf && valorRV > 0 && valorRV < R.pos_act)
+    ? [{nombre:"Renta variable", bt:D.backtest.rv, valor:valorRV, color:COLOR_RV()},
+       {nombre:"Resto", bt:D.backtest.rf, valor:R.pos_act - valorRV, color:COLOR_RESTO()}]
+    : [];
+  const NOTA_BLOQUES = " La renta variable y el resto se calculan cada uno con sus fondos y pesos de hoy; como el total se reequilibra entre los dos cada día, en fechas antiguas no suman exactamente el total.";
+
   const pintarEvolucion = () => {
     const NA = D.backtest.cartera && D.backtest.cartera.nav;
     if (!NA) return sinGrafico("g-evol", "No hay histórico suficiente para dibujar la evolución.");
     if (vistaEvol === 1){
       const anios = retornosAnuales(NA.f, NA.v);
-      graficoAnual("g-evol", anios, "Tu cartera de hoy");
+      const porAnio = bt => Object.fromEntries(retornosAnuales(bt.nav.f, bt.nav.v).map(a => [a.anio, a.r]));
+      graficoAnual("g-evol", anios, bloques.length ? "Total" : "Tu cartera de hoy", null, null,
+        bloques.map(b => ({nombre:b.nombre, valores:porAnio(b.bt), color:b.color})));
       el("nota-evol").textContent = "La cartera de hoy con sus pesos, año a año; antes de que un activo existiera, su tramo se estima con otros parecidos. El año en curso, hasta el último dato." +
-        (anios.some(a => a.parcial) ? " Con asterisco, año incompleto." : "");
+        (anios.some(a => a.parcial) ? " Con asterisco, año incompleto." : "") + (bloques.length ? NOTA_BLOQUES : "");
       return;
     }
-    const k = R.pos_act / NA.v[NA.v.length - 1];
-    const S1 = {f:NA.f, v:NA.v.map(x => x * k)};
-    const L1 = BASE_LAYOUT(); L1.showlegend = false;
+    // En euros: cada línea acaba en lo que vale hoy.
+    const enEuros = (nav, valor) => { const k = valor / nav.v[nav.v.length - 1]; return {f:nav.f, v:nav.v.map(x => x * k)}; };
+    const S1 = enEuros(NA, R.pos_act);
+    const linea = (s, nombre, color, ancho) => ({x:s.f, y:s.v, name:nombre, type:"scatter", mode:"lines",
+      line:{color, width:ancho}, hovertemplate:eurT("y", 0) + "<extra>" + esc(nombre) + "</extra>"});
+    const L1 = BASE_LAYOUT();
+    L1.showlegend = bloques.length > 0;
+    if (bloques.length){
+      L1.hovermode = "x unified";
+      L1.legend = {orientation:"h", y:-0.14, x:0, font:{size: movil() ? 9 : 11}};
+    }
+    const fin = S1.f.length - 1;
     pintar("g-evol", [
-      {x:S1.f, y:S1.v, name:"Valor", type:"scatter", mode:"lines", line:{color:"#2F5D62", width:2.2}, hovertemplate:eurT("y", 0) + "<extra></extra>"},
-      {x:[S1.f[S1.f.length-1]], y:[S1.v[S1.v.length-1]], type:"scatter", mode:"markers+text",
-       text:[num(S1.v[S1.v.length-1],0)], textposition:"top center", marker:{size:8,color:"#2F5D62"}, showlegend:false, hoverinfo:"skip"}
+      linea(S1, bloques.length ? "Total" : "Valor", COLOR_TOTAL(), 2.4),
+      ...bloques.map(b => linea(enEuros(b.bt.nav, b.valor), b.nombre, b.color, 1.6)),
+      {x:[S1.f[fin]], y:[S1.v[fin]], type:"scatter", mode:"markers+text",
+       text:[num(S1.v[fin],0)], textposition:"top center", marker:{size:8,color:COLOR_TOTAL()}, showlegend:false, hoverinfo:"skip"}
     ], L1);
-    el("nota-evol").innerHTML = "Cuánto habría valido tu cartera de hoy (los mismos activos y pesos) en cada fecha, sin aportaciones ni retiradas. Antes de que un activo existiera, su tramo se estima con otros parecidos.";
+    el("nota-evol").innerHTML = "Cuánto habría valido tu cartera de hoy (los mismos activos y pesos) en cada fecha, sin aportaciones ni retiradas. Antes de que un activo existiera, su tramo se estima con otros parecidos." +
+      (bloques.length ? " Cada línea acaba en lo que vale hoy: el total, tu renta variable y el resto (renta fija, mixtos, alternativos y liquidez)." + NOTA_BLOQUES : "");
   };
   pintarEvolucion();
   alSeleccionar("sel-evol", v => { vistaEvol = VISTAS_EVOL.indexOf(v); pintarEvolucion(); });
