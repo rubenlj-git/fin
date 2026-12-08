@@ -11,7 +11,7 @@
 # ejecución queda marcada con un aviso. Los precios nuevos se guardan en el
 # repositorio (datos/NAV.json): así el histórico no depende de cada descarga.
 #
-# Se ejecuta al subir cambios, a mano (pestaña Actions) y cinco veces cada día laborable.
+# Se ejecuta al subir cambios, a mano (pestaña Actions) y cada dos o tres horas los días laborables.
 
 name: Publicar la web
 
@@ -24,13 +24,19 @@ on:
   # habituales y varias ejecuciones: si una no sale, otra la cubre, y las de
   # la mañana recogen los fondos que publican su valor al día siguiente.
   # Repetir no hace daño: sin precios nuevos no se guarda ni se publica nada.
+  # Cada dos o tres horas, con minutos distintos cada vez.
   # Horas en UTC; en Madrid, +1 en invierno y +2 en verano.
   schedule:
+    - cron: "23 6 * * 1-6"       # 06:23 UTC, primera hora (el lunes recoge lo que salió tarde el viernes)
+    - cron: "52 8 * * 1-5"       # 08:52 UTC
+    - cron: "37 11 * * 1-5"      # 11:37 UTC, mediodía: los que publican a media mañana
+    - cron: "8 14 * * 1-5"       # 14:08 UTC
+    - cron: "29 16 * * 1-5"      # 16:29 UTC
+    - cron: "46 18 * * 1-5"      # 18:46 UTC
     - cron: "17 20 * * 1-5"      # 20:17 UTC, la principal: ya han salido los precios del día
     - cron: "43 23 * * 1-5"      # 23:43 UTC, respaldo
-    - cron: "11 4 * * 2-6"       # 04:11 UTC, respaldo de madrugada del día siguiente
-    - cron: "23 6 * * 1-6"       # 06:23 UTC, primera hora (el lunes recoge lo que salió tarde el viernes)
-    - cron: "37 11 * * 1-5"      # 11:37 UTC, mediodía: los que publican a media mañana
+    - cron: "56 1 * * 2-6"       # 01:56 UTC del día siguiente, respaldo
+    - cron: "11 4 * * 2-6"       # 04:11 UTC del día siguiente, respaldo de madrugada
 
 permissions:
   contents: write                # para guardar datos/NAV.json actualizado

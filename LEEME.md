@@ -278,9 +278,10 @@ cartera, no hace falta contraseña.
 2. **Secrets** (sólo si hay fondos con `links`): en *Settings > Secrets and
    variables > Actions*, crea `FINECT_API_KEY` y `FINECT_COOKIE`.
 3. Sube los cambios a `main`. Se publica en cada cambio, a mano desde la
-   pestaña *Actions* y cinco veces cada día laborable (horas UTC): 20:17, la
-   principal; 23:43 y 04:11, de respaldo por si GitHub retrasa o se salta una;
-   06:23 y 11:37, para los fondos que publican su valor a la mañana siguiente.
+   pestaña *Actions* y cada dos o tres horas los días laborables, con minutos
+   irregulares (horas UTC): 06:23, 08:52, 11:37, 14:08, 16:29, 18:46, 20:17
+   (la principal), 23:43, 01:56 y 04:11. GitHub no garantiza la hora: si una
+   se retrasa o se la salta, la siguiente la cubre.
 
 Los precios nuevos se guardan en el repositorio con un commit automático. Si
 la descarga falla, se publica igual con los anteriores y la ejecución queda
