@@ -19,8 +19,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # GitHub no garantiza la hora: con carga retrasa las ejecuciones programadas
+  # (a veces horas) o se las salta, sobre todo en punto y a y media. Por eso
+  # minutos poco habituales y dos respaldos: si una no sale, otra la cubre.
+  # Repetir no hace daño: sin precios nuevos no se guarda ni se publica nada.
   schedule:
-    - cron: "30 20 * * 1-5"      # 20:30 UTC, cuando ya han salido los valores liquidativos del día
+    - cron: "17 20 * * 1-5"      # 20:17 UTC (21:17 en invierno, 22:17 en verano, hora de Madrid)
+    - cron: "43 23 * * 1-5"      # respaldo, 23:43 UTC
+    - cron: "11 4 * * 2-6"       # respaldo de madrugada, 04:11 UTC del día siguiente
 
 permissions:
   contents: write                # para guardar datos/NAV.json actualizado
@@ -35,6 +41,10 @@ concurrency:
 jobs:
   generar:
     runs-on: ubuntu-latest
+    # Una ejecución programada sin precios nuevos no vuelve a publicar la misma
+    # web; un push o una ejecución a mano publican siempre.
+    outputs:
+      publicar: ${{ steps.decidir.outputs.publicar }}
     steps:
       - uses: actions/checkout@v7
 
@@ -59,26 +69,42 @@ jobs:
         run: echo "::warning title=Precios sin actualizar::La descarga ha fallado (mira el paso 'Actualizar precios'). Se publica con los precios anteriores."
 
       - name: Guardar los precios en el repositorio
+        id: guardar
         run: |
           # Uno a uno: si codes.json no existe aún, un solo `git add` con los dos no añadiría ninguno.
           for f in datos/NAV.json datos/codes.json; do [ -f "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then
             echo "Sin precios nuevos que guardar."
+            echo "cambios=false" >> "$GITHUB_OUTPUT"
           else
+            echo "cambios=true" >> "$GITHUB_OUTPUT"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Precios del $(date -u +%Y-%m-%d)"
             git push
           fi
 
+      - name: Decidir si se publica
+        id: decidir
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ steps.guardar.outputs.cambios }}" = "true" ]; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publicar=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Sin cambios::No hay precios nuevos desde la última vez: la web publicada ya está al día."
+          fi
+
       - name: Generar la web
+        if: steps.decidir.outputs.publicar == 'true'
         run: python informe.py -w publicar
 
       # Falla con un mensaje claro si Pages no está activado
       # (Settings > Pages > Source: "GitHub Actions").
       - uses: actions/configure-pages@v6
+        if: steps.decidir.outputs.publicar == 'true'
 
       - uses: actions/upload-pages-artifact@v5
+        if: steps.decidir.outputs.publicar == 'true'
         with:
           path: publicar
 
@@ -86,6 +112,7 @@ jobs:
   # deploy-pages la busca (en el mismo trabajo, a veces aún no la encontraba).
   desplegar:
     needs: generar
+    if: needs.generar.outputs.publicar == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -314,12 +314,33 @@ def main():
     df = df.reset_index()
     df["date"] = pd.to_datetime(df["date"])
     df["EUR"] = 1
-    df["_updated"] = datetime.now(timezone.utc).isoformat()
-    df.to_json(SALIDA, orient="records")
-    print(f"\n{SALIDA.relative_to(RAIZ)} escrito · {df.shape[1] - 2} series · {len(df)} fechas.")
+    if precios_iguales(df):
+        # Sin un precio nuevo no se toca el fichero: así el workflow no hace un
+        # commit (ni publica) sólo porque ha cambiado la hora de la descarga.
+        print(f"\nSin precios nuevos: {SALIDA.relative_to(RAIZ)} se queda como estaba.")
+    else:
+        df["_updated"] = datetime.now(timezone.utc).isoformat()
+        df.to_json(SALIDA, orient="records")
+        print(f"\n{SALIDA.relative_to(RAIZ)} escrito · {df.shape[1] - 2} series · {len(df)} fechas.")
     # Que el workflow se entere si algo ha fallado, aunque se haya escrito lo demás.
     if errores:
         sys.exit(2)
+
+
+def precios_iguales(df: pd.DataFrame) -> bool:
+    """¿Tiene df exactamente los mismos precios que el NAV.json actual?
+    Se comparan tal como quedarían escritos, sin la hora de actualización."""
+    if not SALIDA.exists():
+        return False
+    try:
+        antes = pd.read_json(SALIDA, orient="records").drop(columns="_updated", errors="ignore")
+    except ValueError:
+        return False
+    ahora = df.drop(columns="_updated", errors="ignore")
+    if sorted(antes.columns) != sorted(ahora.columns) or len(antes) != len(ahora):
+        return False
+    cols = sorted(ahora.columns)
+    return antes[cols].to_json(orient="records") == ahora[cols].to_json(orient="records")
 
 
 if __name__ == "__main__":
