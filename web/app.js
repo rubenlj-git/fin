@@ -43,7 +43,7 @@ const BASE_LAYOUT = () => ({
   // y el treemap acababa poniendo "13,252.0 €" justo debajo de un panel que
   // decía "81.085 €".
   separators:",.",
-  font:{family:"Arial, Helvetica, sans-serif", size: movil()?10:12, color:varCSS("--tinta")},
+  font:{family:varCSS("--letra") || "Segoe UI, Arial, sans-serif", size: movil()?10:12, color:varCSS("--tinta")},
   paper_bgcolor:varCSS("--papel"), plot_bgcolor:varCSS("--papel"),
   margin:{l: movil()?38:48, r: movil()?10:20, t:34, b:36},
   hovermode:"x unified",
@@ -61,6 +61,9 @@ function temaLayout(L) {
   L.paper_bgcolor = papel;
   L.plot_bgcolor = papel;
   L.font = Object.assign({}, L.font, {color: varCSS("--tinta")});
+  // Las etiquetas al pasar el ratón, como tarjetas del tema y no el recuadro negro de Plotly.
+  L.hoverlabel = Object.assign({bgcolor: papel, bordercolor: borde,
+    font:{family: varCSS("--letra"), size: movil() ? 11 : 12, color: varCSS("--tinta")}}, L.hoverlabel || {});
   ["xaxis", "yaxis"].forEach(k => {
     if (!L[k]) return;
     L[k] = Object.assign({}, L[k], {linecolor: borde, tickcolor: borde});
@@ -1196,7 +1199,7 @@ function renderCartera(){
 
   // donut de renta variable, fondo a fondo
   const RV = S.rv_por_fondo;
-  const COL_RV = ["#2f5d62","#b3541f","#4c9a8e","#e0a458","#4c78a8","#96631a","#8aa9a3","#7b6cf6","#d05e97","#1c3f42"];
+  const COL_RV = ["#0f766e","#b3541f","#4c9a8e","#e0a458","#4c78a8","#96631a","#8aa9a3","#7b6cf6","#d05e97","#1c3f42"];
   const L3 = BASE_LAYOUT(); L3.margin={t:34,l:6,r:6,b:6}; delete L3.xaxis; delete L3.yaxis;
   L3.title={text:"Renta variable por fondo", font:{size: movil()?12:14}}; L3.hovermode="closest";
   // Los nombres van en la leyenda: alrededor del donut se salían del recuadro.
@@ -1465,7 +1468,7 @@ function iniciarSimulador(){
     L.yaxis = Object.assign({}, L.yaxis, caidas ? {tickformat:".0%"} : {title:{text:"Base 100"}});
     const traza = (nombre, f, v, dd, color, dash) => ({x:f, y: caidas ? dd : v, name:nombre, type:"scatter", mode:"lines",
       line:{color, width: dash ? 1.6 : 2.2, dash}, hovertemplate: caidas ? "%{y:.1%}<extra>" + nombre + "</extra>" : "%{y:.1f}<extra>" + nombre + "</extra>"});
-    const datos = [traza("Cartera simulada", sim.f, sim.v, M[0][1].dd, "#2F5D62")];
+    const datos = [traza("Cartera simulada", sim.f, sim.v, M[0][1].dd, "#0f766e")];
     if (M[1]) datos.push(traza("Tu cartera", mia.f, mia.v, M[1][1].dd, "#8a9898", "dot"));
     pintar("g-sim", datos, L);
     alSeleccionar("sel-sim-vista", v => { simVista = v; pintarRes(); });
@@ -1693,7 +1696,7 @@ function pintarCovid(){
    caiga el primer año, cuando aún hay poco dentro, que el último. */
 
 let estadoPr = {aporte: 300};
-const COL_ESC = ["#b3261e", "#96631a", "#2F5D62", "#1f8f55"];
+const COL_ESC = ["#b3261e", "#96631a", "#0f766e", "#1f8f55"];
 
 function percentil(ordenado, p){
   const i = Math.round(p / 100 * (ordenado.length - 1));
@@ -1807,12 +1810,12 @@ function pintarProyeccion(){
 
   const datos = [
     borde(S.curvas[0], "p10", null),                          // Malo
-    borde(S.curvas[3], "p90", "rgba(47,93,98,.13)"),          // Bueno  -> banda ancha
+    borde(S.curvas[3], "p90", "rgba(15,118,110,.13)"),          // Bueno  -> banda ancha
     borde(S.curvas[1], "p25", null),                          // Medio-malo
-    borde(S.curvas[2], "p50", "rgba(47,93,98,.22)"),          // Medio  -> banda estrecha
+    borde(S.curvas[2], "p50", "rgba(15,118,110,.22)"),          // Medio  -> banda estrecha
     {
       x, y: S.curvas[2], name: "Escenario medio", type:"scatter", mode:"lines",
-      line:{color:"#2F5D62", width:2.4},
+      line:{color:"#0f766e", width:2.4},
       customdata: S.curvas[0].map((_, i) =>
         [S.curvas[0][i], S.curvas[1][i], S.curvas[3][i], S.aportado[i]]),
       hovertemplate:
@@ -2854,7 +2857,7 @@ function pintarCorrelaciones(){
       {t:"Fondo", k:"a", fmt:(v,f)=>fondoLink(f.ia, v)},
       {t:"y", k:"b", fmt:(v,f)=>fondoLink(f.ib, v)},
       {t:"Correlación", k:"r",
-       fmt:conBarra(top, "r", v => num(v, 2), n => n >= 0.8 ? "rgba(164,35,27,.20)" : "rgba(47,93,98,.16)")}
+       fmt:conBarra(top, "r", v => num(v, 2), n => n >= 0.8 ? "rgba(164,35,27,.20)" : "rgba(15,118,110,.16)")}
     ], top);
   }
 
@@ -3618,6 +3621,7 @@ const fh = iso => {
                                 hour:"2-digit", minute:"2-digit"});
 };
 el("cab-act").textContent = "Actualizado " + fh(D.meta.actualizado);
+el("cab-titulo").textContent = (D.config && D.config.titulo) || "Finanzas";
 if (URL_WORKFLOW) el("actualizar").href = URL_WORKFLOW; else el("actualizar").style.display = "none";
 if (URL_INFORME) el("descargar").href = URL_INFORME; else el("descargar").style.display = "none";
 if (CONFIG.titulo) document.title = CONFIG.titulo;
