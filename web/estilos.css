@@ -93,6 +93,8 @@ html[data-tema="oscuro"] #mi-cartera:hover{background:var(--teal); filter:bright
 #mi-cartera.cargada{background:var(--teal-claro); border-color:var(--teal-claro); color:var(--teal)}
 @media (max-width:520px){#mi-cartera span{display:none}}
 #actualizar, #descargar{display:inline-block; text-decoration:none}
+#actualizar{opacity:.65}
+#actualizar:hover, #actualizar:focus-visible{opacity:1}
 #actualizar[hidden], #descargar[hidden]{display:none}
 /* Mientras llegan los datos: un círculo que gira, nada de texto. */
 .cargando{width:28px; height:28px; margin:18vh auto; border-radius:50%;

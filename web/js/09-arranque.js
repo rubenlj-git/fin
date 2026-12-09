@@ -151,16 +151,10 @@ const fh = iso => {
 el("cab-act").textContent = "Actualizado " + fh(D.meta.actualizado);
 el("cab-titulo").textContent = (D.config && D.config.titulo) || "Investia";
 /* «Actualizar» lleva a la página del workflow en GitHub, donde sólo el dueño
-   del repositorio ve el botón «Run workflow»: a cualquier otro no le sirve de
-   nada, así que no se enseña. Se activa una vez en el navegador del dueño
-   abriendo la web con «?admin» (y «?admin=0» lo quita). */
-try {
-  const q = new URLSearchParams(location.search);
-  if (q.has("admin")) localStorage.setItem("investia-admin", q.get("admin") === "0" ? "0" : "1");
-} catch(e){}
-const esAdmin = (() => { try { return localStorage.getItem("investia-admin") === "1"; } catch(e){ return false; } })();
+   del repositorio ve el botón «Run workflow»; a cualquier otro le enseña el
+   historial y nada más. Va siempre a la vista, discreto. */
 // Ocultos en la plantilla: solo salen si hay enlace.
-if (URL_WORKFLOW && esAdmin){ el("actualizar").href = URL_WORKFLOW; el("actualizar").hidden = false; }
+if (URL_WORKFLOW){ el("actualizar").href = URL_WORKFLOW; el("actualizar").hidden = false; }
 if (URL_INFORME){ el("descargar").href = URL_INFORME; el("descargar").hidden = false; }
 if (CONFIG.titulo) document.title = CONFIG.titulo;
 /* Un icono por pestaña: maletín, escalera, barras y reloj hacia atrás. */
