@@ -203,7 +203,10 @@ IE00B18GC888;Vanguard Global Bond;80;40;
   «Selección» de Análisis y el noticiero de Novedades). Sin él, todo el catálogo.
 - `ajustes.csv`: `clave;valor` con `titulo` (el nombre de la web) y, si la
   publicas, `url_actualizar` y `url_descargar` (los dos botones de la
-  cabecera). Sin enlace, el botón no sale.
+  cabecera). Sin enlace, el botón no sale. `url_actualizar` apunta a la página
+  del workflow en GitHub (donde sólo el dueño del repositorio puede pulsar
+  «Run workflow») y el botón sólo se enseña en el navegador donde se haya
+  abierto la web una vez con `?admin` (`?admin=0` lo quita).
 
 ---
 
