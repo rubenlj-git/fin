@@ -12,19 +12,19 @@ function htmlHistoria(Hs){
   const ops = Hs.operaciones.filter(o => !o.ignorada);
   const filas = ops.slice().reverse().map(o => `<tr>
       <td>${fecha(o.fecha)}</td><td style="text-align:left;white-space:normal">${esc(nombreDe(o.isin))}</td>
-      <td style="text-align:left">${NOMBRE_TIPO[o.tipo]}</td><td>${num(o.q, 4)}</td><td>${eur(o.importeEf, 2)}</td>
-      <td class="${o.resultado == null ? "" : o.resultado >= 0 ? "pos" : "neg"}">${o.resultado == null ? "" : eur(o.resultado, 2)}</td></tr>`).join("");
+      <td style="text-align:left">${NOMBRE_TIPO[o.tipo]}</td><td>${conf(num(o.q, 4))}</td><td>${conf(eur(o.importeEf, 2))}</td>
+      <td class="${o.resultado == null ? "" : o.resultado >= 0 ? "pos" : "neg"}">${o.resultado == null ? "" : conf(eur(o.resultado, 2))}</td></tr>`).join("");
   return `
     <h2>Tu historia real</h2>
     <p class="nota">Con tus operaciones desde el ${fecha(Hs.desde)}: lo que has aportado y lo que ha valido tu cartera de verdad, con sus compras, ventas y traspasos.</p>
     <div class="tarjetas">
-      ${tarjeta("Aportado", eur(Hs.aportado_bruto, 0), "neu")}
-      ${tarjeta("Retirado", eur(Hs.retirado, 0), "neu")}
-      ${tarjeta("Valor hoy", eur(Hs.valor_hoy, 0), "acc")}
-      ${tarjeta("Ganancia total", (Hs.ganancia >= 0 ? "+" : "") + eur(Hs.ganancia, 0), tonoDe(Hs.ganancia))}
+      ${tarjeta("Aportado", eur(Hs.aportado_bruto, 0), "neu", true)}
+      ${tarjeta("Retirado", eur(Hs.retirado, 0), "neu", true)}
+      ${tarjeta("Valor hoy", eur(Hs.valor_hoy, 0), "acc", true)}
+      ${tarjeta("Ganancia total", (Hs.ganancia >= 0 ? "+" : "") + eur(Hs.ganancia, 0), tonoDe(Hs.ganancia), true)}
       ${tarjeta("TIR anual", vale(Hs.tir) ? pct(Hs.tir, 2) : "—", tonoDe(Hs.tir))}
       ${tarjeta("Rentabilidad" + (vale(Hs.twr_anual) ? " anual" : ""), pct(vale(Hs.twr_anual) ? Hs.twr_anual : Hs.twr, 2), tonoDe(Hs.twr))}
-      ${tarjeta("Ganado al vender", eur(Hs.realizadas, 0), tonoDe(Hs.realizadas))}
+      ${tarjeta("Ganado al vender", eur(Hs.realizadas, 0), tonoDe(Hs.realizadas), true)}
       ${tarjeta("Operaciones", num(ops.length, 0), "neu")}
     </div>
     <p class="nota"><b>Ganancia total</b>: lo que vale hoy más lo retirado, menos lo aportado. <b>TIR</b>: la rentabilidad anual de tu dinero, teniendo en cuenta cuándo entró y salió cada euro. <b>Rentabilidad</b>: la de la cartera, sin que las aportaciones la muevan${vale(Hs.twr_anual) ? `, anualizada (en total, ${pct(Hs.twr, 1)})` : ""}. <b>Ganado al vender</b>: ventas menos su coste medio; los traspasos no cuentan.</p>
@@ -48,6 +48,7 @@ function pintarHistoria(Hs){
   }
   // Sombreado entre lo aportado y el valor: lo ganado (o perdido).
   L.xaxis = Object.assign({}, L.xaxis, {tickformat:"%m/%Y", hoverformat:"%d/%m/%Y"});
+  if (oculta) L.yaxis = Object.assign({}, L.yaxis, {showticklabels:false});
   pintar("g-hist", [
     {x:Hs.f, y:Hs.aportado, name:"Aportado neto", type:"scatter", mode:"lines", line:{color:varCSS("--tinta-3"), width:1.6, dash:"dot", shape:"hv"},
      hovertemplate:eurT("y", 0) + "<extra>Aportado neto</extra>"},
@@ -123,6 +124,7 @@ function renderCartera(){
     const linea = (s, nombre, color, ancho) => ({x:s.f, y:s.v, name:nombre, type:"scatter", mode:"lines",
       line:{color, width:ancho}, hovertemplate:eurT("y", 0) + "<extra>" + esc(nombre) + "</extra>"});
     const L1 = BASE_LAYOUT();
+    if (oculta) L1.yaxis = Object.assign({}, L1.yaxis, {showticklabels:false});
     L1.showlegend = bloques.length > 0;
     if (bloques.length){
       L1.hovermode = "x unified";
@@ -133,7 +135,7 @@ function renderCartera(){
       linea(S1, bloques.length ? "Total" : "Valor", COLOR_TOTAL(), 2.4),
       ...bloques.map(b => linea(enEuros(b.bt.nav, b.valor), b.nombre, b.color, 1.6)),
       {x:[S1.f[fin]], y:[S1.v[fin]], type:"scatter", mode:"markers+text",
-       text:[num(S1.v[fin],0)], textposition:"top center", marker:{size:8,color:COLOR_TOTAL()}, showlegend:false, hoverinfo:"skip"}
+       text:[sinCifra(num(S1.v[fin],0))], textposition:"top center", marker:{size:8,color:COLOR_TOTAL()}, showlegend:false, hoverinfo:"skip"}
     ], L1);
     el("nota-evol").innerHTML = "Cuánto habría valido tu cartera de hoy (los mismos activos y pesos) en cada fecha, sin aportaciones ni retiradas. Antes de que un activo existiera, su tramo se estima con otros parecidos." +
       (bloques.length ? " Cada línea acaba en lo que vale hoy: el total, tu renta variable y el resto (renta fija, mixtos, alternativos y liquidez)." + NOTA_BLOQUES : "");
@@ -154,7 +156,7 @@ function renderCartera(){
     values:[total, ...P.map(p=>p["Posición"])],
     // La ganancia va ya escrita: Plotly no aplicaba el formato con signo (+) y
     // salían todos los decimales ("2828.4237856 € (80.81202990624807%)").
-    customdata:[[0,"","",""], ...P.map(p=>[p["Posición"], conSigno(eur(p["Var"], 0)),
+    customdata:[[0,"","",""], ...P.map(p=>[p["Posición"], sinCifra(conSigno(eur(p["Var"], 0))),
       conSigno(num(p["% Var"], 1)) + " %", p.isin])],
     marker:{
       colors:[0, ...P.map(p=>p["% Var"] || 0)],

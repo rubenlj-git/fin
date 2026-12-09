@@ -66,14 +66,18 @@ header{
 @media (max-width:900px){
   .barra nav{order:3; flex-basis:100%; margin:0}
 }
-#tema, #mi-cartera, #actualizar, #descargar{
+#tema, #candado, #mi-cartera, #actualizar, #descargar{
   font:inherit; font-size:1rem; line-height:1; padding:8px 10px; cursor:pointer;
   border:1px solid var(--linea); border-radius:var(--r-s); background:var(--papel); color:var(--tinta-2);
   box-shadow:var(--sombra);
   transition:background .15s, border-color .15s, color .15s;
 }
-#tema:hover, #actualizar:hover, #descargar:hover{border-color:var(--linea-2); color:var(--teal)}
-#mi-cartera svg, #actualizar svg, #descargar svg{display:block}
+#tema:hover, #candado:hover, #actualizar:hover, #descargar:hover{border-color:var(--linea-2); color:var(--teal)}
+#mi-cartera svg, #candado svg, #actualizar svg, #descargar svg{display:block}
+#candado[hidden]{display:none}
+#candado[aria-pressed="true"]{background:var(--teal-claro); border-color:var(--teal-claro); color:var(--teal)}
+/* Con el candado cerrado, los importes de la cartera se difuminan. No hay contraseña: es para que no se vean de reojo. */
+html[data-oculta="1"] .conf{filter:blur(7px); user-select:none; pointer-events:none}
 #mi-cartera{display:inline-flex; align-items:center; gap:7px; font-size:.82rem; font-weight:650; white-space:nowrap;
   background:var(--teal); border-color:var(--teal); color:var(--sobre-teal)}
 #mi-cartera:hover{background:var(--teal-osc); border-color:var(--teal-osc)}

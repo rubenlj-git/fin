@@ -757,6 +757,8 @@ function pintarBotonCartera(){
   const b = el("mi-cartera");
   if (!b) return;
   b.classList.toggle("cargada", !!MI);
+  const candado = el("candado");              // sin cartera no hay nada que ocultar
+  if (candado) candado.hidden = !MI;
   b.querySelector("span").textContent = MI ? "Mi cartera" : "Subir cartera";
   b.title = MI ? "Tu cartera: " + MI.nombre + ". Se calcula en tu navegador y no sale de él."
                : "Sube tu cartera (CSV): se calcula en tu navegador y no sale de él";

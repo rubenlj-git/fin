@@ -15,6 +15,8 @@
   try { t = localStorage.getItem("finanzas-tema"); } catch(e){}
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
   document.documentElement.dataset.tema = t;
+  // Los importes de la cartera, ocultos si así se dejaron la última vez.
+  try { if (localStorage.getItem("finanzas-oculta") === "1") document.documentElement.dataset.oculta = "1"; } catch(e){}
 })();
 </script>
 <style>
@@ -43,6 +45,7 @@
       <a id="descargar" hidden target="_blank" rel="noopener"
          title="Descargar el último informe publicado"
          aria-label="Descargar el último informe publicado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></a>
+      <button id="candado" type="button" hidden></button>
       <button id="tema" type="button" title="Cambiar entre claro y oscuro"
               aria-label="Cambiar entre claro y oscuro">◐</button>
     </div>

@@ -19,9 +19,13 @@ const conSigno = t => /^[0-9]/.test(t) && !/^0(,0*)?( |$)/.test(t) ? "+" + t : t
 const pct  = (v, d=1) => vale(v) ? nf(d).format(_z(v*100, d)) + " %"  : "—";
 const pctp = (v, d=1) => vale(v) ? nf(d).format(_z(v, d)) + " %"      : "—";
 
-/* conf() marca los importes de la cartera; eurT() los formatea en los gráficos. */
+/* conf() marca los importes de la cartera; eurT() los formatea en los gráficos.
+   Con el candado cerrado (`oculta`) el texto se difumina con CSS y, en los
+   gráficos, donde el texto no se puede difuminar, se ponen puntos. */
+let oculta = document.documentElement.dataset.oculta === "1";
 const conf = html => '<span class="conf">' + html + '</span>';
-const eurT = (campo, d=0, signo=false) => "%{" + campo + (signo ? ":+,." : ":,.") + d + "f} €";
+const eurT = (campo, d=0, signo=false) => oculta ? "•••• €" : "%{" + campo + (signo ? ":+,." : ":,.") + d + "f} €";
+const sinCifra = txt => oculta ? "••••" : txt;
 const fecha = s => s ? s.split("-").reverse().join("/") : "—";
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 

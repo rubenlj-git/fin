@@ -51,6 +51,29 @@ el("tema").addEventListener("click", () => {
 });
 sistemaOscuro.addEventListener("change", () => { if (modoTema() === "auto") ponerTema("auto"); });
 
+/* El candado: oculta los importes de la cartera (se difuminan) sin pedir contraseña.
+   Los porcentajes se siguen viendo. Se recuerda en este navegador. */
+const ICONO_CANDADO = {
+  cerrado:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  abierto:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',
+};
+function pintarCandado(){
+  const b = el("candado");
+  b.innerHTML = ICONO_CANDADO[oculta ? "cerrado" : "abierto"];
+  b.title = oculta ? "Importes ocultos. Pulsa para verlos." : "Importes visibles. Pulsa para ocultarlos.";
+  b.setAttribute("aria-label", b.title);
+  b.setAttribute("aria-pressed", String(oculta));
+}
+el("candado").addEventListener("click", () => {
+  oculta = !oculta;
+  try { localStorage.setItem("finanzas-oculta", oculta ? "1" : "0"); } catch(e){}
+  if (oculta) document.documentElement.dataset.oculta = "1"; else delete document.documentElement.dataset.oculta;
+  pintarCandado();
+  cerrarFicha();
+  redibujar();
+});
+pintarCandado();
+
 // ═══════════════════════ subir la cartera ═══════════════════════
 el("mi-cartera").addEventListener("click", () => {
   // Con cartera, el botón lleva a ella; sin cartera, abre el selector de ficheros.

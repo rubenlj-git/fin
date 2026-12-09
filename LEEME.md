@@ -211,7 +211,10 @@ IE00B18GC888;Vanguard Global Bond;80;40;
 
 - **Mi cartera**: sin cartera, la pantalla para subirla. Con ella: valor,
   ganancia, rentabilidad y volatilidad por plazos, evolución, posiciones y
-  reparto por categoría y riesgo.
+  reparto por categoría y riesgo. El **candado** de la cabecera (aparece al
+  cargar una cartera) difumina todos los importes en euros, también en los
+  gráficos, sin pedir contraseña; los porcentajes se siguen viendo. Se
+  recuerda en ese navegador.
 - **Novedades**: últimos valores liquidativos (de tu cartera, o de todo el
   catálogo si no has subido ninguna), avisos sobre tus posiciones y un
   noticiero por categorías.
