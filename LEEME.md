@@ -213,8 +213,8 @@ IE00B18GC888;Vanguard Global Bond;80;40;
   ganancia, rentabilidad y volatilidad por plazos, evolución, posiciones y
   reparto por categoría y riesgo. El **candado** de la cabecera (aparece al
   cargar una cartera) difumina todos los importes en euros, también en los
-  gráficos, sin pedir contraseña; los porcentajes se siguen viendo. Se
-  recuerda en ese navegador.
+  gráficos, sin pedir contraseña; los porcentajes se siguen viendo. La web
+  siempre arranca con el candado cerrado: abrirlo vale hasta recargar.
 - **Novedades**: últimos valores liquidativos (de tu cartera, o de todo el
   catálogo si no has subido ninguna), avisos sobre tus posiciones y un
   noticiero por categorías.

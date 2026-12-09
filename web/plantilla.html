@@ -15,8 +15,8 @@
   try { t = localStorage.getItem("finanzas-tema"); } catch(e){}
   if (t !== "claro" && t !== "oscuro") t = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
   document.documentElement.dataset.tema = t;
-  // Los importes de la cartera, ocultos si así se dejaron la última vez.
-  try { if (localStorage.getItem("finanzas-oculta") === "1") document.documentElement.dataset.oculta = "1"; } catch(e){}
+  // Los importes de la cartera empiezan siempre ocultos (el candado, cerrado).
+  document.documentElement.dataset.oculta = "1";
 })();
 </script>
 <style>

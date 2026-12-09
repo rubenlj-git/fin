@@ -52,7 +52,8 @@ el("tema").addEventListener("click", () => {
 sistemaOscuro.addEventListener("change", () => { if (modoTema() === "auto") ponerTema("auto"); });
 
 /* El candado: oculta los importes de la cartera (se difuminan) sin pedir contraseña.
-   Los porcentajes se siguen viendo. Se recuerda en este navegador. */
+   Los porcentajes se siguen viendo. Cada vez que se abre la web empieza cerrado
+   (lo pone la plantilla antes de pintar nada); abrirlo vale hasta recargar. */
 const ICONO_CANDADO = {
   cerrado:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   abierto:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',
@@ -66,7 +67,6 @@ function pintarCandado(){
 }
 el("candado").addEventListener("click", () => {
   oculta = !oculta;
-  try { localStorage.setItem("finanzas-oculta", oculta ? "1" : "0"); } catch(e){}
   if (oculta) document.documentElement.dataset.oculta = "1"; else delete document.documentElement.dataset.oculta;
   pintarCandado();
   cerrarFicha();
