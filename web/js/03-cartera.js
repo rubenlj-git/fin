@@ -7,6 +7,26 @@ let vistaEvol = 0;
 const VISTAS_HIST = ["Valor y aportado", "Rentabilidad"];
 let vistaHist = 0;
 
+/* Lo ganado al vender, año por año. Cada venta ya trae su resultado (FIFO). */
+function tablaRealizadas(ops){
+  const por = {};
+  ops.filter(o => o.tipo === "venta" && o.resultado != null).forEach(o => {
+    const a = (por[o.fecha.slice(0, 4)] ||= {ventas:0, gan:0, per:0});
+    a.ventas += o.importeEf;
+    if (o.resultado >= 0) a.gan += o.resultado; else a.per += o.resultado;
+  });
+  const anios = Object.keys(por).sort().reverse();
+  if (!anios.length) return "";
+  const c = v => v ? conf(eur(v, 2)) : "—";
+  const filas = anios.map(a => { const x = por[a], n = x.gan + x.per;
+    return `<tr><td>${a}</td><td>${c(x.ventas)}</td><td class="pos">${c(x.gan)}</td><td class="neg">${c(x.per)}</td>` +
+           `<td class="${n >= 0 ? "pos" : "neg"}"><b>${conf(eur(n, 2))}</b></td></tr>`; }).join("");
+  return `<details class="plegable menor"><summary>Ganado al vender, por año <small style="color:var(--tinta-3);font-weight:500">· para la renta</small></summary><div>
+      <p class="nota">Con <b>FIFO</b>: al vender, salen primero las participaciones más antiguas de ese activo, que es lo que aplica Hacienda a fondos, ETF y acciones. Los traspasos entre fondos no tributan y conservan la antigüedad y el coste. Es el resultado bruto de cada venta, sin comisiones ni la regla de recompra del mismo fondo: orientativo, no sustituye al borrador de Hacienda.</p>
+      <div class="tabla-wrap"><table><thead><tr><th>Año</th><th>Importe vendido</th><th>Ganancias</th><th>Pérdidas</th><th>Neto</th></tr></thead>
+      <tbody>${filas}</tbody></table></div></div></details>`;
+}
+
 function htmlHistoria(Hs){
   if (!Hs) return "";
   const ops = Hs.operaciones.filter(o => !o.ignorada);
@@ -24,12 +44,13 @@ function htmlHistoria(Hs){
       ${tarjeta("Ganancia total", (Hs.ganancia >= 0 ? "+" : "") + eur(Hs.ganancia, 0), tonoDe(Hs.ganancia), true)}
       ${tarjeta("TIR anual", vale(Hs.tir) ? pct(Hs.tir, 2) : "—", tonoDe(Hs.tir))}
       ${tarjeta("Rentabilidad" + (vale(Hs.twr_anual) ? " anual" : ""), pct(vale(Hs.twr_anual) ? Hs.twr_anual : Hs.twr, 2), tonoDe(Hs.twr))}
-      ${tarjeta("Ganado al vender", eur(Hs.realizadas, 0), tonoDe(Hs.realizadas), true)}
+      ${tarjeta("Ganado al vender (FIFO)", eur(Hs.realizadas, 0), tonoDe(Hs.realizadas), true)}
       ${tarjeta("Operaciones", num(ops.length, 0), "neu")}
     </div>
     <p class="nota"><b>Ganancia total</b>: lo que vale hoy más lo retirado, menos lo aportado. <b>TIR</b>: la rentabilidad anual de tu dinero, teniendo en cuenta cuándo entró y salió cada euro. <b>Rentabilidad</b>: la de la cartera, sin que las aportaciones la muevan${vale(Hs.twr_anual) ? `, anualizada (en total, ${pct(Hs.twr, 1)})` : ""}. <b>Ganado al vender</b>: ventas menos su coste medio; los traspasos no cuentan.</p>
     ${selector("sel-hist", VISTAS_HIST, VISTAS_HIST[vistaHist], "Ver")}
     ${grafDiv("g-hist", H(300,420))}
+    ${tablaRealizadas(ops)}
     <details class="plegable menor"><summary>Tus operaciones <small style="color:var(--tinta-3);font-weight:500">· ${ops.length}, de la más reciente a la más antigua</small></summary><div>
       <div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th style="text-align:left">Activo</th><th style="text-align:left">Tipo</th><th>Participaciones</th><th>Importe</th><th>Ganado al vender</th></tr></thead>
       <tbody>${filas}</tbody></table></div></div></details>`;

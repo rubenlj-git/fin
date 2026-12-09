@@ -125,7 +125,7 @@ function leerCSVCartera(texto){
 // ═════════════ histórico de operaciones ═════════════
 /* En vez del CSV de posiciones se puede subir uno de operaciones (fecha, isin,
    tipo, participaciones y/o importe). De él salen las posiciones de hoy, con su
-   coste medio, y además la historia real: lo aportado, lo que valía la cartera
+   coste (por FIFO), y además la historia real: lo aportado, lo que valía la cartera
    cada día, la rentabilidad, la TIR y lo ganado al vender. Todo en el navegador. */
 const ALIAS_OPS = {
   fecha: ["fecha", "fecha operacion", "fecha de operacion", "fecha valor", "fecha ejecucion", "fecha orden", "date", "dia"],
@@ -232,45 +232,74 @@ function leerCSVOperaciones(texto){
   return {ops, avisos, errores:[]};
 }
 
-/* Las posiciones de hoy a partir de las operaciones, con coste medio
-   ponderado. Una venta deja ganancia realizada (importe − su parte del coste);
-   un traspaso no: su coste pasa al fondo de destino, como en los traspasos
-   entre fondos en España. Marca en cada operación lo que de verdad cuenta
-   (q, importeEf) para que la historia diga lo mismo que las posiciones. */
+/* Quita `q` participaciones de una lista de lotes por orden de compra (FIFO:
+   las más antiguas primero) y devuelve los trozos que han salido, cada uno con
+   su coste y su fecha de compra. */
+function consumirFIFO(lotes, q){
+  const piezas = [];
+  while (q > 1e-9 && lotes.length){
+    const l = lotes[0];
+    if (l.q <= q * (1 + 1e-9)){
+      piezas.push({q:l.q, coste:l.coste, fecha:l.fecha});
+      q -= l.q; lotes.shift();
+    } else {
+      const k = q / l.q;
+      piezas.push({q, coste:l.coste * k, fecha:l.fecha});
+      l.coste -= l.coste * k; l.q -= q; q = 0;
+    }
+  }
+  return piezas;
+}
+
+/* Las posiciones de hoy a partir de las operaciones. Cada compra es un lote
+   con su fecha y su coste, y las ventas gastan primero los lotes más antiguos
+   (FIFO), que es lo que aplica Hacienda a fondos, ETF y acciones. Una venta deja
+   ganancia realizada (importe − coste de los lotes vendidos); un traspaso no: sus
+   lotes pasan al fondo de destino con su coste y su antigüedad, como en los
+   traspasos entre fondos en España. Marca en cada operación lo que de verdad
+   cuenta (q, importeEf) para que la historia diga lo mismo que las posiciones. */
 function posicionesDeOps(ops){
   const P = new Map(), avisos = [];
-  let realizadas = 0, poolCoste = 0, poolImporte = 0;
+  let realizadas = 0;
+  let transito = [];                      // lotes en camino entre la salida y la entrada de un traspaso
+  const tot = (lotes, k) => lotes.reduce((a, l) => a + l[k], 0);
   ops.forEach(o => {
-    if (!P.has(o.isin)) P.set(o.isin, {participaciones:0, coste:0, nombre:o.nombre});
+    if (!P.has(o.isin)) P.set(o.isin, {lotes:[], nombre:o.nombre});
     const p = P.get(o.isin);
     if (o.nombre && !p.nombre) p.nombre = o.nombre;
     o.ignorada = false; o.q = o.participaciones; o.importeEf = o.importe; o.resultado = null;
     if (o.tipo === "compra" || o.tipo === "traspaso_entrada"){
-      let coste = o.importe;
-      if (o.tipo === "traspaso_entrada" && poolImporte > 0){
-        const k = Math.min(1, o.importe / poolImporte);
-        coste = poolCoste * k; poolCoste -= coste; poolImporte -= poolImporte * k;
-      }
-      p.participaciones += o.participaciones; p.coste += coste;
+      const enCamino = o.tipo === "traspaso_entrada" ? tot(transito, "importe") : 0;
+      if (enCamino > 0){
+        // Se reparte lo que entra entre los trozos que venían de camino, conservando la fecha de cada uno.
+        const k = Math.min(1, o.importe / enCamino);
+        const tomados = transito.map(t => ({fecha:t.fecha, coste:t.coste * k, importe:t.importe * k}));
+        transito = transito.map(t => ({fecha:t.fecha, coste:t.coste * (1 - k), importe:t.importe * (1 - k)}))
+                           .filter(t => t.importe > 1e-9);
+        const suma = tot(tomados, "importe");
+        tomados.forEach(t => p.lotes.push({q:o.participaciones * t.importe / suma, coste:t.coste, fecha:t.fecha}));
+      } else p.lotes.push({q:o.participaciones, coste:o.importe, fecha:o.fecha});
       return;
     }
-    if (p.participaciones <= 1e-9){
+    const tenidas = tot(p.lotes, "q");
+    if (tenidas <= 1e-9){
       avisos.push(`${fecha(o.fecha)} · ${esc(nombreDe(o.isin))}: ${NOMBRE_TIPO[o.tipo].toLowerCase()} de algo que no se tenía; se ignora.`);
       o.ignorada = true; return;
     }
-    if (o.participaciones > p.participaciones * (1 + 1e-6)){
-      avisos.push(`${fecha(o.fecha)} · ${esc(nombreDe(o.isin))}: salen más participaciones de las que había (${num(o.participaciones, 4)} de ${num(p.participaciones, 4)}); se cuenta como todo lo que había.`);
-      o.importeEf = o.importe * p.participaciones / o.participaciones;
-      o.q = p.participaciones;
+    if (o.participaciones > tenidas * (1 + 1e-6)){
+      avisos.push(`${fecha(o.fecha)} · ${esc(nombreDe(o.isin))}: salen más participaciones de las que había (${num(o.participaciones, 4)} de ${num(tenidas, 4)}); se cuenta como todo lo que había.`);
+      o.importeEf = o.importe * tenidas / o.participaciones;
+      o.q = tenidas;
     }
-    const coste = p.coste * Math.min(1, o.q / p.participaciones);
+    const piezas = consumirFIFO(p.lotes, o.q);
+    const coste = tot(piezas, "coste");
     if (o.tipo === "venta"){ o.resultado = o.importeEf - coste; realizadas += o.resultado; }
-    else { poolCoste += coste; poolImporte += o.importeEf; }
-    p.participaciones -= o.q; p.coste -= coste;
-    if (p.participaciones < 1e-9){ p.participaciones = 0; p.coste = 0; }
+    else piezas.forEach(z => transito.push({fecha:z.fecha, coste:z.coste, importe:o.importeEf * z.q / o.q}));
+    if (tot(p.lotes, "q") < 1e-9) p.lotes = [];
   });
-  const filas = [...P.entries()].filter(([, p]) => p.participaciones > 1e-6)
-    .map(([isin, p]) => ({isin, participaciones:p.participaciones, coste_medio:p.coste / p.participaciones, nombre:p.nombre}));
+  const filas = [...P.entries()].map(([isin, p]) => ({isin, p, q:tot(p.lotes, "q")})).filter(x => x.q > 1e-6)
+    .map(({isin, p, q}) => ({isin, participaciones:q, coste_medio:tot(p.lotes, "coste") / q, nombre:p.nombre,
+                             desde:p.lotes[0].fecha}));
   return {filas, realizadas, avisos};
 }
 

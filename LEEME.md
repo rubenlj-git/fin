@@ -98,8 +98,12 @@ fecha;isin;tipo;participaciones;importe;nombre
   realizada, y el coste de lo que sale pasa al fondo de destino (como en los
   traspasos entre fondos en España). Lo que está en camino entre la salida y la
   entrada sigue contando en el valor.
-- El coste medio es el ponderado: al vender, la ganancia realizada es el importe
-  menos la parte de coste de esas participaciones.
+- Las ventas se calculan con **FIFO**, como exige Hacienda para fondos, ETF y
+  acciones: salen primero las participaciones más antiguas de cada activo, y la
+  ganancia realizada es el importe menos el coste de esas participaciones. Los
+  traspasos llevan sus lotes al fondo de destino con su coste y su antigüedad.
+  «Mi cartera» enseña el resultado por año de venta. No tiene en cuenta
+  comisiones ni la regla de recompra: es orientativo.
 - Se guarda en el navegador el fichero entero, para rehacer la historia al
   volver.
 
