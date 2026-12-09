@@ -158,6 +158,8 @@ function abrirFicha(isin){
 
   el("ficha-cuerpo").innerHTML =
     `<div class="tarjetas p4">${tarjetas}</div>` +
+    (isin !== "EUR" && SERIES[isin] ? '<div class="ficha-acciones"><button type="button" class="chip" id="ficha-comparar" ' +
+      'title="Abre la comparativa de Análisis con este fondo y el buscador listo para elegir el otro">⇄ Comparar con otro fondo</button></div>' : "") +
     (hayCategoria ? `<label class="chk" style="margin-bottom:8px"><input type="checkbox" id="chk-ficha-med"> Mostrar la mediana de su categoría en los gráficos</label>` : "") +
     selector("sel-ficha-per", Object.keys(PERIODOS_FICHA), fichaPer, "") +
     grafDiv("g-ficha", H(230, 300)) +
@@ -177,6 +179,8 @@ function abrirFicha(isin){
     graficoAnual("g-ficha-anual", anios, "Este fondo",
       fichaMed && hayCategoria ? medianaAnual(f) : null, "Mediana de " + f.categoria);
   };
+  const comparar = el("ficha-comparar");
+  if (comparar) comparar.addEventListener("click", () => compararDesdeFicha(isin));
   alSeleccionar("sel-ficha-per", v => { fichaPer = v; pintarGraficoFicha(isin); });
   if (hayCategoria) el("chk-ficha-med").addEventListener("change", e => {
     fichaMed = e.target.checked; pintarGraficoFicha(isin); pintarAnual();

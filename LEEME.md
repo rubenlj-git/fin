@@ -218,7 +218,11 @@ IE00B18GC888;Vanguard Global Bond;80;40;
 - **Novedades**: últimos valores liquidativos (de tu cartera, o de todo el
   catálogo si no has subido ninguna), avisos sobre tus posiciones y un
   noticiero por categorías.
-- **Análisis**: cada activo del catálogo comparado con los de su categoría.
+- **Análisis**: cada activo del catálogo comparado con los de su categoría,
+  también por grupos («Renta variable», «Renta fija»). Los fondos destacados se
+  dibujan juntos y debajo llevan una tabla con sus cifras lado a lado. Cada fila
+  tiene un botón **+** para destacarla, y la ficha de cualquier fondo, «Comparar
+  con otro fondo».
 - **Backtest**: las carteras modelo, tu cartera frente a ellas, sus caídas y
   un simulador para inventar carteras.
 

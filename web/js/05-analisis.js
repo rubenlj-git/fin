@@ -14,11 +14,15 @@ const TODO_CAT = "Todo el catálogo";
    propio grupo; la comparativa y la tabla los enseñan juntos. */
 const RV_CAT = "Renta variable";
 const esRV = c => String(c || "").startsWith("Renta variable");
+/* Igual con "Renta fija": junta corto, medio y largo plazo. */
+const RF_CAT = "Renta fija";
+const esRF = c => /^renta fija/i.test(String(c || ""));
 const enCategoria = (f, u) => u === TODO_CAT ? (f.categoria && f.isin !== "EUR" && !FUERA_DE_TODO.includes(f.categoria))
                             : u === RV_CAT ? esRV(f.categoria)
+                            : u === RF_CAT ? esRF(f.categoria)
                             : f.categoria === u;
 /* Universo que mezcla categorías: cada fondo se mide contra la suya. */
-const esAgrupado = () => estadoAn.universo === TODO_CAT || estadoAn.universo === RV_CAT;
+const esAgrupado = () => estadoAn.universo === TODO_CAT || estadoAn.universo === RV_CAT || estadoAn.universo === RF_CAT;
 const FUERA_DE_TODO = ["Acciones", "Apalancados e inversos", "Cripto", "Oro y metales"];
 /* Sin nota: un producto que multiplica la caída a propósito, la cripto o el
    oro no se comparan con sentido ni entre sí. */
@@ -42,8 +46,15 @@ function universoActual(){
 }
 
 function listaUniversos(cats){
-  const k = cats.findIndex(esRV);
-  return [TODO_CAT].concat(k < 0 ? cats : cats.slice(0, k).concat([RV_CAT], cats.slice(k)));
+  // Cada grupo agregado va justo antes de sus categorías.
+  const lista = [TODO_CAT];
+  let rv = false, rf = false;
+  cats.forEach(c => {
+    if (esRF(c) && !rf){ rf = true; lista.push(RF_CAT); }
+    if (esRV(c) && !rv){ rv = true; lista.push(RV_CAT); }
+    lista.push(c);
+  });
+  return lista;
 }
 
 function renderAnalisis(){
@@ -79,6 +90,9 @@ function renderAnalisis(){
     ${selector("sel-comp", Object.keys(PERIODOS_COMP), estadoAn.comp, "Periodo de comparativa")}
     <label class="chk" style="display:block;margin-bottom:10px"><input type="checkbox" id="chk-graf"${estadoAn.soloGraf ? " checked" : ""}> Dibujar sólo los destacados (sin el resto del universo ni la mediana)</label>
     ${grafDiv("g-comp", H(360,460))}
+    <h3>Las cifras de los destacados</h3>
+    <p class="nota">Lado a lado, en el orden y con el color del gráfico. Cada uno frente a su categoría: verde es positivo y rojo, negativo, con más fuerza cuanto mayor; la volatilidad va sin color. Pulsa una cabecera para ordenar, y la × para quitar un fondo.</p>
+    <div id="t-cifras"></div>
 
     <h2 id="an-fondos" class="ancla">Fondos del universo</h2>
     ${grafDiv("g-scatter", H(340,430))}
@@ -159,8 +173,114 @@ function renderAnalisis(){
 
 function refrescarUniverso(){
   renderDestacados();
-  pintarComparativa(); pintarDispersion(); pintarTabla(); pintarCorrelaciones(); pintarRezagados();
+  pintarComparativa(); pintarCifras(); pintarDispersion(); pintarTabla(); pintarCorrelaciones(); pintarRezagados();
 }
+
+/* ─────────────────── Comparar: destacar un fondo desde donde sea ───────────────────
+   Los destacados son los fondos de la comparativa. Se añaden o quitan desde el
+   buscador de Análisis, desde el botón de cada fila de las tablas y desde la
+   ficha de cualquier fondo («Comparar con otro fondo»). */
+const esDestacado = isin => !!estadoAn.destacados && estadoAn.destacados.includes(isin);
+
+/* Devuelve false si no cabe uno más. */
+function alternarDestacado(isin){
+  if (!estadoAn.destacados) estadoAn.destacados = cmpPorDefecto(estadoAn.universo);
+  const I = estadoAn.destacados;
+  if (I.includes(isin)) estadoAn.destacados = I.filter(i => i !== isin);
+  else if (I.length < CMP_MAX) I.push(isin);
+  else return false;
+  estadoAn.destPropios = true;
+  return true;
+}
+
+/* El botón de cada fila: «+» para añadir, «✓» si ya está y «×» en la tabla de
+   cifras de los destacados, donde lo que se hace es quitarlo. */
+function botonComparar(isin, enCifras){
+  const on = esDestacado(isin);
+  const lleno = !on && (estadoAn.destacados || []).length >= CMP_MAX;
+  const txt = enCifras ? "×" : on ? "✓" : "+";
+  const tit = on ? "Quitar de la comparativa" : lleno ? `Ya hay ${CMP_MAX} fondos destacados: quita alguno` : "Añadir a la comparativa";
+  return `<button type="button" class="comparar${on ? " on" : ""}" data-comparar="${esc(isin)}" title="${tit}"` +
+         ` aria-label="${tit}: ${esc(nombreDe(isin))}"${lleno ? " disabled" : ""}>${txt}</button>`;
+}
+
+/* Al repintar una tabla se pierde el orden que se le había dado con la
+   cabecera: se anota y se vuelve a aplicar. */
+function conservarOrden(repinta){
+  const guardar = c => {
+    const th = c && c.querySelector("th.asc, th.desc");
+    return th ? {i:th.dataset.col, desc:th.classList.contains("desc")} : null;
+  };
+  const ids = ["t-fondos", "t-cifras"];
+  const antes = ids.map(id => guardar(el(id)));
+  repinta();
+  ids.forEach((id, k) => {
+    const o = antes[k], c = el(id);
+    const th = o && c && c.querySelector(`th[data-col="${o.i}"]`);
+    if (!th) return;
+    th.click();
+    if (o.desc) th.click();
+  });
+}
+
+function refrescarDestacados(){
+  if (!el("t-fondos")) return;                      // Análisis aún no se ha dibujado
+  conservarOrden(() => {
+    renderDestacados(); pintarComparativa(); pintarCifras(); pintarTabla(); pintarRezagados();
+  });
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-comparar]");
+  if (!b || b.disabled) return;
+  e.preventDefault();
+  if (alternarDestacado(b.dataset.comparar)) refrescarDestacados();
+});
+
+/* Desde la ficha: el fondo pasa a los destacados y se abre la comparativa con
+   el buscador listo para escoger el otro. Si lo que había eran los destacados
+   de serie (lo que tienes en la categoría), se sustituyen por este fondo. */
+function compararDesdeFicha(isin){
+  if (!estadoAn.destacados || !estadoAn.destPropios) estadoAn.destacados = [];
+  if (!estadoAn.destacados.includes(isin) && estadoAn.destacados.length < CMP_MAX) estadoAn.destacados.push(isin);
+  estadoAn.destPropios = true;
+  cerrarFicha();
+  pintadas.delete("analisis");                       // que se dibuje con los destacados nuevos
+  abrir("analisis");
+  setTimeout(() => {
+    const t = el("an-universo"); if (t) t.scrollIntoView({block:"start"});
+    const c = el("cmp-busca"); if (c) c.focus();
+  }, 0);
+}
+
+/* Las cifras de los destacados, una al lado de otra, justo bajo el gráfico.
+   No dependen del universo ni de los filtros: cada fondo se mide frente a su
+   categoría y puede ser de cualquiera. Van en el orden de la leyenda. */
+function pintarCifras(){
+  const cont = el("t-cifras");
+  if (!cont) return;
+  const u = (estadoAn.destacados || []).map(filaDe).filter(Boolean);
+  if (!u.length){
+    cont.innerHTML = '<div class="vacio">Destaca fondos arriba para ver sus cifras una al lado de otra.</div>';
+    return;
+  }
+  const col = (t, k, dir, d) => ({t, k, style:estiloSigno(u, k, dir, null),
+    fmt:v => d === undefined ? pct(v, 2) : num(v, d)});
+  const cols = [
+    {t:"", k:"isin", fmt:v => botonComparar(v, true)},
+    {t:"Fondo", k:"nombre_fondo", fmt:(v, r) => puntoDe(r.isin) + fondoLink(r.isin, v) +
+       `<br><span style="font-size:.72rem;color:var(--tinta-3)">${esc(r.isin)}</span>`},
+    {t:"Categoría", k:"categoria", fmt:v => v ? esc(v) : "—"},
+    {t:"Nota", k:"nota", fmt:fmtNota, style:estiloNota()},
+    col("YTD", "ytd", 1), col("1A", "ret_year_1", 1), col("3A", "ret_year_3", 1),
+    col("5A", "ret_year_5", 1), col("10A", "r10", 1),
+    col("Vol 5A", "vol_year_5", -1), col("Sharpe 5A", "sh5", 1, 2),
+    col("Máx. caída 5A", "mdd5", 1), col("Caída actual", "current_drawdown", 1),
+    {t:"En cartera", k:"Posición", fmt:v => v ? conf(eur(v, 0)) : "—"},
+  ];
+  cont.innerHTML = tabla(cols, u);
+}
+
 
 /* El universo entero va en gris de fondo —con "Todos" son decenas de líneas
    y una a una no se distingue nada—, y encima los destacados en color y la
@@ -666,6 +786,7 @@ function pintarTabla(){
   };
   const elegidas = grupos[estadoAn.grupo] || grupos.Resumen;
   const cols = [
+    {t:"⇄", k:"isin", fmt:v => botonComparar(v)},
     {t:"Fondo", k:"nombre_fondo", fmt:(v, r) => puntoDe(r.isin) + fondoLink(r.isin, v) +
        `<br><span style="font-size:.72rem;color:var(--tinta-3)">${esc(r.isin)}</span>`},
     {t:"En cartera", k:"Posición", fmt:v => v ? conf(eur(v, 0)) : "—"},

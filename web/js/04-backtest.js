@@ -800,7 +800,7 @@ function renderDestacados(){
           'title="Vuelve a los fondos que tienes en la categoría elegida">↺ Restablecer</button>' : "") +
     '</div>';
 
-  const cambia = () => { renderDestacados(); pintarComparativa(); pintarTabla(); pintarRezagados(); };
+  const cambia = () => refrescarDestacados();
   const anade = isin => { I.push(isin); estadoAn.destPropios = true; cambia(); };
 
   const caja = el("cmp-busca"), lista = el("cmp-lista");
