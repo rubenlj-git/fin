@@ -337,6 +337,7 @@ function pintarCifras(){
     col("5A", "ret_year_5", 1), col("10A", "r10", 1),
     col("Vol 5A", "vol_year_5", -1), col("Sharpe 5A", "sh5", 1, 2),
     col("Máx. caída 5A", "mdd5", 1), col("Caída actual", "current_drawdown", 1),
+    ...columnasCostes(),
     {t:"En cartera", k:"Posición", fmt:v => v ? conf(eur(v, 0)) : "—"},
   ];
   vistaResultados("t-cifras", cols, u);
@@ -843,7 +844,7 @@ function pintarTabla(){
                          col("Ret ÷ caída","rcaida",1,2), col("Anual vs categoría","exceso",1),
                          col("Bate a la categoría (3A)","bate3",1),
                          {t:"Z 3M", k:"z_score3meses", fmt:v => num(v, 2), style:heatmapEstilo(u, "z_score3meses")}],
-    "Datos": [T("Tipo","tipo"), T("Categoría detalle","categoria_detalle"), T("Riesgo","categoria_riesgo"),
+    "Datos": [T("Tipo","tipo"), ...columnasCostes(), T("Categoría detalle","categoria_detalle"), T("Riesgo","categoria_riesgo"),
               {t:"VL", k:"ultimo_vl", fmt:v => num(v, 2)}],
   };
   const elegidas = grupos[estadoAn.grupo] || grupos.Resumen;

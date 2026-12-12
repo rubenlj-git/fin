@@ -1,9 +1,10 @@
 // Acciones de cartera, alternativas y simulación. No modifican la cartera importada.
 function vistaRapida(i){
   const f=porIsin[i], r=filaDe(i)||f;
-  panelInv(nombreDe(i),sinInv(esc([i,f.yahoo,f.categoria,f.categoria_detalle].filter(Boolean).join(" · ")))+
+  panelInv(nombreDe(i),sinInv(esc([i,f.yahoo,f.categoria,f.categoria_detalle,f.gestora].filter(Boolean).join(" · ")))+
     `<div class="inv-datos">${[["VL · "+fecha(f.fecha_vl),num(f.ultimo_vl,4)],["Nota",fmtNota(r.nota,r)],
-      ["Retorno 1 año",pct(f.ret_year_1,2)],["Volatilidad 1 año",pct(f.vol_year_1,2)],["Desde máximos",pct(f.current_drawdown)],["Riesgo",esc(f.categoria_riesgo||"—")]]
+      ["Retorno 1 año",pct(f.ret_year_1,2)],["Volatilidad 1 año",pct(f.vol_year_1,2)],["Desde máximos",pct(f.current_drawdown)],["Riesgo",esc(f.categoria_riesgo||"—")],
+      ...(f.gestora?[["Gastos corrientes",costeAnual(f.gastos_corrientes)],["Comisión de gestión",costeAnual(f.comision_gestion)]]:[])]
       .map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("")}</div>
     <div class="inv-grid">${botonInv("ficha","Abrir ficha",i,"primario")+botonInv("cmp",esDestacado(i)?"✓ Quitar de comparar":"+ Comparar",i)+
       botonInv("alternativas","Ver alternativas",i)+botonInv("lista","Añadir a lista",i)+
@@ -31,7 +32,7 @@ function pintarAlternativas(i){
       (hayGastos?"":" El catálogo no aporta gastos comparables."));
   const actualizar=()=>{
     const j=+el("inv-criterio").value,[,medir,dir]=met[j];
-    const valor=x=>j===4||j===3?num(x,2):j===5?pctp(x,2):pct(x,2);
+    const valor=x=>j===4||j===3?num(x,2):j===5?costeAnual(x):pct(x,2);
     const top=otras.map(g=>({id:g.isin,v:medir(g)})).filter(o=>vale(o.v)).sort((a,b)=>dir*(b.v-a.v)).slice(0,5);
     el("inv-alternativas").innerHTML=(j===4?"":sinInv("Este fondo · "+valor(medir(f))))+
       (top.map(o=>lineaInv(o.id,`<b>${valor(o.v)}</b>${miniInv("pareja","⇄",o.id,"Comparar con "+nombreDe(o.id))}`)).join("")||sinInv("Sin histórico suficiente para este criterio."));

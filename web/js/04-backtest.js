@@ -680,9 +680,11 @@ function pintarProyeccion(){
 /* Tres ámbitos, de más estrecho a más ancho. "Selección" es la hoja INDEX del
    Excel: el catálogo propio, entre lo que se tiene y todo lo que se descarga. */
 const AMBITOS = ["En cartera", "Selección", "Todos"];
+if (FONDOS.some(f=>f.lote)) AMBITOS.push("Nuevas altas");
 const enAmbito = (f, a) =>
   a === "En cartera" ? (f["Posición"] || 0) > 0
   : a === "Selección" ? !!f.en_index
+  : a === "Nuevas altas" ? ["100","250","Reposición"].includes(f.lote)
   : true;
 
 /* ─────────────────── Fondos destacados ───────────────────

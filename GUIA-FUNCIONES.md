@@ -36,7 +36,7 @@
 
 ## Datos y mantenimiento
 
-El catálogo actual aporta `yahoo`. La generación admite las columnas opcionales `gestora` y `gastos_corrientes` en `config/fondos.csv`. Los gastos se expresan en puntos porcentuales, por ejemplo `0,35` para 0,35 %. Sin datos comparables se desactiva ese criterio. Tampoco se fabrican cotizaciones para las altas sin serie.
+En Análisis, elige «Todo el catálogo» y el ámbito «Nuevas altas» para ver la última ampliación. «Selección» incluye también las 60 altas anteriores. En «Datos» puedes ordenar por gestora, gastos corrientes o comisión de gestión. La ficha muestra la fecha de consulta y el enlace a la fuente. Los importes de estas columnas en `config/fondos.csv` se expresan en puntos porcentuales, por ejemplo `0,35` para 0,35 %. No se suman los dos porcentajes ni se descuentan del valor liquidativo. Sin gastos comparables se desactiva ese criterio.
 
 Las preferencias son locales para cada origen y perfil. Pueden perderse al limpiar el navegador o al usar navegación privada. El HTML autónomo y la web publicada pueden tener almacenes independientes.
 

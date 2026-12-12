@@ -12,8 +12,8 @@ De dónde sale cada activo lo dice config/fondos.csv:
     AAPL, IWDA.AS, BTC-EUR). Se pasa a euros aquí mismo, así que en fondos.csv
     su `moneda` se deja vacía.
 
-Lo que no tiene ni una ni otra no se descarga: conserva los precios que ya
-hubiera en NAV.json.
+  · columna fuente_eur: histórico en euros de FT o QueFondos por clase exacta.
+Sin proveedor se conserva el histórico anterior.
 
 Nunca se pisa un NAV bueno con uno peor: una serie que hoy no se baja conserva
 la anterior, y si fallan demasiadas a la vez (Finect caído, cookie caducada)
@@ -38,6 +38,7 @@ import requests
 RAIZ = Path(__file__).resolve().parents[2]      # la carpeta del proyecto
 sys.path.insert(0, str(RAIZ / "python" / "src"))
 from lectura import leer_csv  # noqa: E402
+from fuentes_eur import FINECO, FT, descargar_eur  # noqa: E402
 
 CATALOGO = RAIZ / "config" / "fondos.csv"
 SALIDA = RAIZ / "datos" / "NAV.json"
@@ -249,6 +250,11 @@ def fusionar_con_anterior(nuevo: pd.DataFrame, esperadas: set):
         return nuevo, caidas, (f"no se han podido bajar {len(caidas)} de {len(previas)} series del catálogo "
                                f"({len(caidas) / len(previas):.0%}), demasiadas para ser casualidad")
 
+    # Conservar también los VL diarios acumulados que el proveedor de
+    # cierres mensuales ya no muestra y los tramos de FT fuera de ventana.
+    for isin in {FINECO, *FT} & set(viejo) & set(nuevo):
+        nuevo = nuevo.reindex(nuevo.index.union(viejo.index))
+        nuevo[isin] = nuevo[isin].combine_first(viejo[isin])
     conservar = [c for c in viejo.columns if c not in nuevo.columns]
     fechas = nuevo.index.union(viejo.index)
     df = nuevo.reindex(fechas).join(viejo[conservar].reindex(fechas)).sort_index()
@@ -261,10 +267,15 @@ def main():
     forzar = "--forzar" in sys.argv
     t0 = time.perf_counter()
     cat, finect, yahoo = leer_catalogo()
-    sin_fuente = len(cat) - len(finect) - len([i for i in yahoo if i not in set(finect["isin"])])
+    fuentes = dict(zip(cat["isin"],cat["fuente_eur"].fillna(""))) if "fuente_eur" in cat else {}
+    extra = {i for i, fuente in fuentes.items() if fuente}
+    permitidas = {**dict.fromkeys(FT, "FT"), FINECO: "QueFondos"}
+    if any(fuentes[i] != permitidas.get(i) for i in extra) or extra & (set(finect["isin"]) | set(yahoo)):
+        sys.exit("Fuente en EUR desconocida o duplicada. Comprueba config/fondos.csv.")
+    sin_fuente = len(cat) - len(set(finect["isin"]) | set(yahoo) | extra)
     print(f"Catálogo: {len(cat)} activos · {len(finect)} con Finect · {len(yahoo)} con Yahoo · "
-          f"{max(sin_fuente, 0)} sin fuente (conservan los precios que ya hubiera)\n")
-    if finect.empty and not yahoo:
+          f"{len(extra)} con otras fuentes EUR · {max(sin_fuente, 0)} sin fuente\n")
+    if finect.empty and not yahoo and not extra:
         sys.exit("Ningún activo de config/fondos.csv tiene columna `links` (Finect) ni `yahoo`: no hay nada que descargar.")
 
     partes, errores, avisos = [], [], []
@@ -283,13 +294,20 @@ def main():
         except Exception as e:
             errores.append(("(Yahoo)", ", ".join(yahoo.values()), e))
 
+    for isin in sorted(extra):
+        try:
+            partes.append(descargar_eur(isin))
+        except Exception as e:
+            errores.append((isin, "Fuente EUR", e))
     if not partes:
         sys.exit("\nNo se ha descargado nada. No se escribe nada.")
 
     nuevo = pd.concat(partes, axis=1).sort_index()
     nuevo = nuevo.groupby(nuevo.index.normalize()).last()           # una fila por día
     nuevo.index.name = "date"
-    esperadas = set(finect["isin"].map(str)) | set(yahoo)
+    esperadas = set(finect["isin"].map(str)) | set(yahoo) | extra
+    for isin in sorted(set(yahoo) - set(nuevo)):
+        errores.append((isin, yahoo[isin], "Yahoo no devolvió cotizaciones"))
     df, caidas, bloqueo = fusionar_con_anterior(nuevo, esperadas)
 
     print("-" * 66)

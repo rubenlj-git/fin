@@ -15,6 +15,27 @@ const etiquetaTipo = isin => {
 const fondoLink = (isin, texto) =>
   `<a class="fondo" href="#fondo/${encodeURIComponent(isin)}" aria-haspopup="dialog" data-isin="${esc(isin)}">${esc(texto == null ? isin : texto)}</a>` + etiquetaTipo(isin);
 
+const costeAnual = v => pctp(v,vale(v) && Math.abs(v*100-Math.round(v*100))>1e-6 ? 3 : 2);
+function columnasCostes(){
+  return [
+    {t:"Gastos corrientes", k:"gastos_corrientes", fmt:costeAnual},
+    {t:"Comisión de gestión", k:"comision_gestion", fmt:costeAnual},
+    {t:"Gestora", k:"gestora", fmt:v=>v?esc(v):"—"},
+  ];
+}
+function fichaCostes(f){
+  if(!f.gestora) return "";
+  const fuente=/^https:\/\//i.test(f.fuente_costes||"")
+    ? `<a href="${esc(f.fuente_costes)}" target="_blank" rel="noopener noreferrer">Ver fuente ↗</a>` : "";
+  const aviso=vale(f.gastos_corrientes) && f.comision_gestion>f.gastos_corrientes
+    ? " La comisión declarada supera los gastos corrientes. Comprueba en el documento de la clase si se trata de un máximo o de períodos distintos." : "";
+  return `<div class="ficha-costes"><b>${esc(f.gestora)}</b>
+    <div><span>Gastos corrientes <strong>${costeAnual(f.gastos_corrientes)}</strong></span>
+    <span>Comisión de gestión <strong>${costeAnual(f.comision_gestion)}</strong></span></div>
+    <p class="nota">Porcentajes anuales. No se suman. ${esc(f.nota_costes||"")}${aviso}
+    ${f.consulta_costes?"Consulta del "+fecha(f.consulta_costes)+".":""} ${fuente}</p></div>`;
+}
+
 function filaFicha(et, valor){
   return `<tr><th style="text-align:left;font-weight:600">${esc(et)}</th>` +
          `<td class="num">${valor}</td></tr>`;
@@ -159,6 +180,7 @@ function abrirFicha(isin, lista, desdeRuta=false){
 
   el("ficha-cuerpo").innerHTML =
     `<div class="tarjetas p4">${tarjetas}</div>` +
+    fichaCostes(f) +
     (isin !== "EUR" && SERIES[isin] ? '<div class="ficha-acciones"><button type="button" class="chip" id="ficha-comparar" ' +
       'title="Abre la comparativa de Análisis con este fondo y el buscador listo para elegir el otro">⇄ Comparar con otro fondo</button></div>' : "") +
     (hayCategoria ? `<label class="chk" style="margin-bottom:8px"><input type="checkbox" id="chk-ficha-med"> Mostrar la mediana de su categoría en los gráficos</label>` : "") +

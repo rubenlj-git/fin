@@ -1,6 +1,7 @@
 // Comandos compartidos por las tablas, las fichas y los diálogos.
 function mostrarGuia(){
   const glosario=[
+    ["Gastos corrientes y comisión de gestión","Los gastos corrientes recogen costes anuales de la clase y suelen incluir la gestión. La comisión declarada puede ser un máximo. Evita sumar ambas cifras o volver a descontarlas del valor liquidativo. Un guion indica que falta el dato."],
     ["Valor liquidativo (VL)","Precio de una participación en la fecha publicada. El último dato puede ser anterior a la fecha de la web."],
     ["Variación y peso","La variación compara dos valores. El peso es la parte del patrimonio que corresponde al activo."],
     ["YTD, 1A, 3A y 5A","YTD mide desde el cierre del año anterior. A significa años y M, meses. Por encima de un año se muestra el retorno anualizado."],

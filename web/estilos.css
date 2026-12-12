@@ -682,6 +682,11 @@ body:has(.inv-dialog[open],#ampliacion[open]){overflow:hidden}
 .inv-indice button{text-align:left}
 .inv-def{border-bottom:1px solid var(--linea);padding-bottom:10px;font-weight:400}
 .inv-def[hidden]{display:none}
+.ficha-costes{margin:12px 0;padding:12px 14px;border:1px solid var(--linea);border-radius:12px;font-size:.86rem;overflow-wrap:anywhere}
+.ficha-costes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0;color:var(--tinta-2)}
+.ficha-costes strong{display:block;color:var(--tinta);font-size:1.04rem}
+.ficha-costes .nota{margin:0}
+.ficha-costes a{color:var(--teal-osc);font-weight:600}
 .inv-def summary{font-weight:600;cursor:pointer}
 #inv-aviso{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;
   padding:9px 16px;font-size:.86rem;border-radius:12px;box-shadow:var(--sombra-alta);background:var(--tinta);color:var(--papel);

@@ -276,7 +276,7 @@ cambiarles las cifras por las tuyas.
 python python/herramientas/actualizar_precios.py
 ```
 
-Descarga los activos del catálogo que tengan `links` (Finect) o `yahoo`, y los
+Descarga los activos del catálogo que tengan `links` (Finect), `fuente_eur` (FT o QueFondos, con correspondencia exacta en `python/herramientas/fuentes_eur.py`) o `yahoo`, y los
 añade a `datos/NAV.json`. Para Finect necesita dos variables de entorno,
 `FINECT_API_KEY` y `FINECT_COOKIE` (la cookie `_fi_s` de una sesión iniciada;
 caduca y hay que renovarla). No pisa nunca un NAV bueno con uno peor: lo que

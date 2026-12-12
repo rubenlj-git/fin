@@ -85,7 +85,7 @@ def cargar(base: str | Path = ".") -> dict:
 
     # ---------- catálogo ----------
     catalogo = leer_csv(config / "fondos.csv", obligatorias=["isin", "nombre_fondo", "categoria"],
-                        alias=ALIAS_FONDOS, ayuda=AYUDA_FONDOS)
+                        alias=ALIAS_FONDOS, numericas=["gastos_corrientes", "comision_gestion"], ayuda=AYUDA_FONDOS)
     catalogo = catalogo.drop_duplicates("isin", keep="first")
     # La liquidez siempre está: así cualquiera puede apuntarla en su cartera.
     if LIQUIDEZ not in set(catalogo["isin"]):
@@ -93,8 +93,13 @@ def cargar(base: str | Path = ".") -> dict:
             {"isin": [LIQUIDEZ], "nombre_fondo": ["Liquidez"], "categoria": ["Monetarios"]})], ignore_index=True)
 
     catalogo["tipo"] = tipo_de_producto(catalogo)
+    if "gestora" in catalogo and "links" in catalogo:
+        if "fuente_costes" not in catalogo:
+            catalogo["fuente_costes"] = None
+        catalogo["fuente_costes"] = catalogo["fuente_costes"].fillna(catalogo["links"])
     cols = [c for c in ("nombre_fondo", "isin", "categoria", "categoria_detalle", "tipo",
-                        "yahoo", "gestora", "gastos_corrientes") if c in catalogo.columns]
+                        "yahoo", "gestora", "gastos_corrientes", "comision_gestion", "consulta_costes",
+                        "fuente_costes", "nota_costes", "lote") if c in catalogo.columns]
     nombre_fondo = catalogo[cols].copy()
     if "categoria_detalle" not in nombre_fondo:
         nombre_fondo["categoria_detalle"] = nombre_fondo["categoria"]
