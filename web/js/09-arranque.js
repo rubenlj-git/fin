@@ -192,6 +192,7 @@ addEventListener("hashchange", () => {
 pintarBotonTema();
 recuperarCartera();
 if (MI) estadoAn.ambito = "En cartera";
+recuperarFiltros();
 pintarBotonCartera();
 
 // La barra de filtros de An\u00E1lisis se pega justo debajo de la cabecera.

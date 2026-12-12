@@ -13,7 +13,7 @@ const etiquetaTipo = isin => {
     ? ` <span class="tipo" title="${esc(TITULO_TIPO[t] || t)}">${esc(t)}</span>` : "";
 };
 const fondoLink = (isin, texto) =>
-  `<a class="fondo" data-isin="${esc(isin)}">${esc(texto == null ? isin : texto)}</a>` + etiquetaTipo(isin);
+  `<a class="fondo" href="#ficha-velo" aria-haspopup="dialog" data-isin="${esc(isin)}">${esc(texto == null ? isin : texto)}</a>` + etiquetaTipo(isin);
 
 function filaFicha(et, valor){
   return `<tr><th style="text-align:left;font-weight:600">${esc(et)}</th>` +
@@ -170,7 +170,9 @@ function abrirFicha(isin){
     plazos + tuyo + corr +
     '<h3>La peor caída de su historia</h3>' + dd;
 
-  el("ficha-velo").hidden = false;
+  const dialogo = el("ficha-velo");
+  if (!dialogo.open) dialogo.showModal();
+  el("ficha-cerrar").focus({preventScroll:true});
   document.body.style.overflow = "hidden";
   el("ficha-velo").scrollTop = 0;
 
@@ -233,13 +235,25 @@ function pintarGraficoFicha(isin){
 }
 
 function cerrarFicha(){
-  el("ficha-velo").hidden = true;
+  el("ficha-velo").close();
   document.body.style.overflow = "";
+  cerrarBusqueda();
 }
 
 el("ficha-cerrar").addEventListener("click", cerrarFicha);
 el("ficha-velo").addEventListener("click", e => { if (e.target.id === "ficha-velo") cerrarFicha(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { cerrarFicha(); cerrarBusqueda(); } });
+el("ficha-velo").addEventListener("cancel", e => { e.preventDefault(); cerrarFicha(); });
+el("ficha-velo").addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const controles = [...e.currentTarget.querySelectorAll("button, a[href], input, select, [tabindex]")]
+    .filter(c => c.tabIndex >= 0 && !c.disabled && c.getClientRects().length);
+  const primero = controles[0], ultimo = controles[controles.length - 1];
+  if (document.activeElement === (e.shiftKey ? primero : ultimo)){
+    e.preventDefault();
+    (e.shiftKey ? ultimo : primero).focus();
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarBusqueda(); });
 document.addEventListener("click", e => {
   const a = e.target.closest("a.fondo");
   if (!a) return;

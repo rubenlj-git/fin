@@ -1,5 +1,7 @@
 # Finanzas — web de análisis de fondos y carteras
 
+[Guía de la vista móvil, comparación por parejas, catálogo y pruebas](MOVIL.md)
+
 Genera **un solo fichero HTML** con un catálogo de activos y sus precios:
 análisis de cada uno frente a su categoría, últimos valores liquidativos,
 carteras modelo y un simulador. Se abre sin internet, también en el móvil, y

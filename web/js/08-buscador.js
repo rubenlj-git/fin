@@ -100,7 +100,7 @@ document.addEventListener("click", e => {
 /* "/" lleva al buscador desde cualquier sitio, como en casi todas las webs,
    salvo que ya se esté escribiendo en otra caja. */
 document.addEventListener("keydown", e => {
-  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || el("ficha-velo").open) return;
   if (e.target.closest("input, textarea, select, [contenteditable]")) return;
   e.preventDefault();
   el("buscar").focus();

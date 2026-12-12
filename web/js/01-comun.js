@@ -247,7 +247,7 @@ function tabla(cols, filas, opts){
     const txt = c.fmt ? c.fmt(v, f) : (v==null ? "—" : esc(v));
     const st  = c.style ? ` style="${c.style(v,f)}"` : "";
     const crudo = (v == null) ? "" : String(v).replace(/"/g, "&quot;");
-    return `<td class="num" data-v="${crudo}"${st}>${txt}</td>`;
+    return `<td class="num" data-v="${crudo}" data-etiqueta="${esc(c.t)}"${st}>${txt}</td>`;
   }).join("") + "</tr>").join("");
   return `<div class="tabla-wrap"><table class="ordenable"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
 }

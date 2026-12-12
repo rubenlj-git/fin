@@ -30,8 +30,7 @@ const SIN_NOTA = ["Apalancados e inversos", "Cripto", "Oro y metales"];
 const GRUPOS_TABLA = ["Resumen", "Oportunidad", "Rentabilidad", "Riesgo", "Ratios y señales", "Datos"];
 const PERIODOS_CORR = {"1 año":1, "3 años":3, "5 años":5, "7 años":7};
 
-/* Con lo que arranca la pestaña cada vez que se abre el informe: tu renta
-   variable, a 5 años. No se guarda nada entre sesiones. */
+/* Valores iniciales antes de recuperar las preferencias de este navegador. */
 let estadoAn = {universo:RV_CAT, ambito:"Selección", ambitoTocado:false, comp:"Todo", horizonte:"5 años", riesgo:"Todos",
                 grupo:"Resumen", corrPer:"5 años",
                 destacados:null, destPropios:false, soloGraf:false, soloDest:false, relativo:false,
@@ -72,10 +71,16 @@ function renderAnalisis(){
      botones porque una barra fija de tres líneas se comería el móvil. */
   el("tab-analisis").innerHTML = `
     <div class="filtros">
+      <button type="button" class="an-filtro-toggle" aria-expanded="false" aria-controls="an-opciones">
+        <span id="an-resumen"></span><b>Filtros</b></button>
+      <div id="an-opciones">
       <label>Universo <select id="sel-universo">${opciones(listaUniversos(cats), estadoAn.universo)}</select></label>
       <label>Ámbito <select id="sel-ambito">${opciones(MI ? AMBITOS : AMBITOS.filter(a => a !== "En cartera"), estadoAn.ambito)}</select></label>
       <label>Horizonte <select id="sel-horizonte">${opciones(Object.keys(HORIZONTES), estadoAn.horizonte)}</select></label>
       <label>Nivel de riesgo <select id="sel-riesgo">${opciones(["Todos"].concat(D.orden.riesgo), estadoAn.riesgo)}</select></label>
+      <button type="button" id="an-aplicar" class="boton">Ver resultados</button>
+      </div>
+      <button type="button" class="boton an-atajo" data-panel-an="comparar">Comparar <span class="an-total"></span></button>
     </div>
     <div class="toc">
       <a href="#an-universo">Comparativa</a>
@@ -84,21 +89,30 @@ function renderAnalisis(){
       <a href="#an-rezagados">Se han quedado atrás</a>
     </div>
 
+    <div class="an-comparar">
     <h2 id="an-universo" class="ancla">Comparativa</h2>
+    <p class="an-ayuda nota">Añade hasta ${CMP_MAX} fondos por nombre o ISIN. El color identifica cada fondo en el gráfico y en las cifras.</p>
     <p class="nota">En gris, los fondos de la categoría y el ámbito elegidos arriba; en color, los destacados, y a trazos la mediana del grupo. Arranca destacando lo que tienes en esa categoría: quita y añade lo que quieras, hasta ${CMP_MAX}. El buscador mira en todo el catálogo, así que puedes destacar fondos de otras categorías; con «Todo el catálogo» sólo se dibujan los destacados.</p>
     <div id="dest-wrap"></div>
+    <div class="an-evolucion">
     ${selector("sel-comp", Object.keys(PERIODOS_COMP), estadoAn.comp, "Periodo de comparativa")}
     <label class="chk" style="display:block;margin-bottom:10px"><input type="checkbox" id="chk-graf"${estadoAn.soloGraf ? " checked" : ""}> Dibujar sólo los destacados (sin el resto del universo ni la mediana)</label>
     ${grafDiv("g-comp", H(360,460))}
+    </div>
     <h3>Las cifras de los destacados</h3>
     <p class="nota">Lado a lado, en el orden y con el color del gráfico. Cada uno frente a su categoría: verde es positivo y rojo, negativo, con más fuerza cuanto mayor; la volatilidad va sin color. Pulsa una cabecera para ordenar, y la × para quitar un fondo.</p>
     <div id="t-cifras"></div>
+    </div>
 
+    <div class="an-estudio">
     <h2 id="an-fondos" class="ancla">Fondos del universo</h2>
     ${grafDiv("g-scatter", H(340,430))}
+    </div>
+    <div class="an-fondos">
     <h3 id="h-fondos"></h3>
+    <details class="plegable menor"><summary>Cómo se calcula la nota</summary><div>
     <p class="nota">La <b>nota</b> (0 a 100) es el puesto del fondo dentro de su categoría, no lo que ha subido: pondera rentabilidad por riesgo (${Math.round(PESOS_NOTA.rr*100)} %), largo plazo (${Math.round(PESOS_NOTA.largo*100)} %), regularidad (${Math.round(PESOS_NOTA.regular*100)} %), caídas (${Math.round(PESOS_NOTA.caidas*100)} %) y recuperación (${Math.round(PESOS_NOTA.recup*100)} %), en los últimos 10 años y frente a la mediana de su categoría en esos mismos meses. El grupo <b>Resumen</b>, el gráfico y el nivel de riesgo usan el horizonte elegido arriba. En las celdas, <span style="color:var(--pos-osc)">verde</span> es positivo y <span style="color:var(--neg-osc)">rojo</span>, negativo; volatilidad y días de recuperación van sin color.</p>
-    <details class="plegable menor"><summary>Cómo se calcula</summary><div><ul class="nota" style="padding-left:18px">
+    <ul class="nota" style="padding-left:18px">
       <li>Sin cinco años de historia no hay nota; con menos de ocho lleva un asterisco, porque es menos fiable.</li>
       <li>Cada fondo cuenta una sola vez: si está con varias clases o vehículos, se usa la de más historia y las demás comparten su nota (marcadas con una «c» pequeña). Las de divisa cubierta cuentan aparte.</li>
       <li>Hasta un año la rentabilidad es total; a partir de ahí, anualizada. Un guion significa que el fondo no llega tan atrás.</li>
@@ -108,13 +122,16 @@ function renderAnalisis(){
     </ul></div></details>
     ${selector("sel-grupo", GRUPOS_TABLA, estadoAn.grupo, "Columnas")}
     <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px">
-      <label class="chk"><input type="checkbox" id="chk-rel"${estadoAn.relativo ? " checked" : ""}> Frente a la categoría (diferencia con la mediana)</label>
+      <label class="chk" title="Diferencia con la mediana de la categoría"><input type="checkbox" id="chk-rel"${estadoAn.relativo ? " checked" : ""}> Frente a la mediana</label>
       <label class="chk"><input type="checkbox" id="chk-dest"${estadoAn.soloDest ? " checked" : ""}> Sólo los destacados</label>
     </div>
     <div id="t-fondos"></div>
+    </div>
 
-    <h2 id="an-corr" class="ancla">Correlaciones</h2>
-    <p class="nota">Las parejas de los fondos elegidos arriba que más se mueven a la vez, con retornos mensuales. Dos fondos con 0,90 son, para lo que te importa, el mismo fondo: tienes uno, no dos.</p>
+    <div class="an-estudio">
+    <details class="plegable an-desglose ancla" id="an-corr"${movil() ? "" : " open"}>
+    <summary>Correlaciones</summary><div>
+    <p class="nota">Parejas del universo con movimientos mensuales más parecidos. Una correlación alta no implica que tengan las mismas posiciones.</p>
     ${selector("sel-corr-per", Object.keys(PERIODOS_CORR), estadoAn.corrPer, "Periodo")}
     <div id="parejas-wrap"></div>
     <details class="plegable" id="an-matriz">
@@ -125,10 +142,40 @@ function renderAnalisis(){
       </div>
     </details>
 
-    <h2 id="an-rezagados" class="ancla">Los que se han quedado atrás</h2>
-    <p class="nota">Los fondos de la selección de arriba que peor lo han hecho frente a la mediana de su categoría, en puntos de rentabilidad. Una nota alta con retraso y caída es un buen fondo pasando una mala racha; una nota baja, uno que ya venía haciéndolo peor.</p>
+    </div></details>
+    <details class="plegable an-desglose ancla" id="an-rezagados"${movil() ? "" : " open"}>
+    <summary>Los que se han quedado atrás</summary><div>
+    <p class="nota">Fondos con mayor retraso frente a la mediana de su categoría, en puntos de rentabilidad.</p>
     ${selector("sel-rez", Object.keys(PERIODOS_REZ), estadoAn.rez, "Periodo")}
-    <div id="rez-wrap"></div>`;
+    <div id="rez-wrap"></div></div></details></div>
+    <div class="an-barra" role="group" aria-label="Vistas de análisis">
+      <button type="button" data-panel-an="fondos">Fondos</button>
+      <button type="button" data-panel-an="comparar">Comparar <span aria-live="polite" class="an-total"></span></button>
+      <button type="button" data-panel-an="estudio">Gráficos</button>
+    </div>`;
+
+  const tab = el("tab-analisis"), filtros = tab.querySelector(".an-filtro-toggle");
+  tab.querySelectorAll(".toc a").forEach(a => a.onclick = () => {
+    const destino = el(a.hash.slice(1));
+    if (destino.matches("details")) destino.open = true;
+  });
+  el("an-corr").addEventListener("toggle", () => {
+    const g = el("g-corr");
+    if (g && g.offsetWidth && g.data) Plotly.Plots.resize(g);
+  });
+  const desplegar = abierto => filtros.setAttribute("aria-expanded", abierto);
+  filtros.onclick = () => desplegar(filtros.getAttribute("aria-expanded") !== "true");
+  el("an-aplicar").onclick = () => { desplegar(false); filtros.focus({preventScroll:true}); scrollTo(0,0); };
+  el("an-opciones").onkeydown = e => {
+    if (e.key === "Escape" && movil()){ desplegar(false); filtros.focus(); }
+  };
+  tab.querySelectorAll("[data-panel-an]").forEach(b => b.onclick = () => {
+    desplegar(false);
+    activarPanel(b.dataset.panelAn);
+    if (movil()) scrollTo(0,0);
+    else el("an-universo").scrollIntoView({block:"start"});
+  });
+  activarPanel(vistaAn.panel);
 
   el("sel-universo").addEventListener("change", e => {
     estadoAn.universo = e.target.value;
@@ -144,7 +191,7 @@ function renderAnalisis(){
   el("sel-horizonte").addEventListener("change", e => { estadoAn.horizonte = e.target.value; refrescarUniverso(); });
   el("sel-riesgo").addEventListener("change", e => { estadoAn.riesgo = e.target.value; refrescarUniverso(); });
   alSeleccionar("sel-grupo", v => { estadoAn.grupo = v; pintarTabla(); });
-  el("chk-dest").addEventListener("change", e => { estadoAn.soloDest = e.target.checked; pintarTabla(); });
+  el("chk-dest").addEventListener("change", e => { estadoAn.soloDest = e.target.checked; vistaAn.pagina = 0; pintarTabla(); });
   alSeleccionar("sel-corr-per", v => { estadoAn.corrPer = v; pintarCorrelaciones(); });
 
   /* La matriz va plegada: en el móvil no se lee y casi nunca se mira. Se
@@ -167,11 +214,17 @@ function renderAnalisis(){
     }, 0);
   });
 
-  renderDestacados();
+  tab.onchange = e => {
+    if (e.target.closest(".filtros") || ["chk-rel", "chk-graf"].includes(e.target.id)) guardarFiltros();
+  };
+  tab.onclick = e => { if (e.target.closest(".sel button")) guardarFiltros(); };
   refrescarUniverso();
 }
 
 function refrescarUniverso(){
+  vistaAn.pagina = 0;
+  el("an-resumen").textContent = [estadoAn.universo, estadoAn.ambito, estadoAn.horizonte,
+    estadoAn.riesgo === "Todos" ? "" : estadoAn.riesgo].filter(Boolean).join(" · ");
   renderDestacados();
   pintarComparativa(); pintarCifras(); pintarDispersion(); pintarTabla(); pintarCorrelaciones(); pintarRezagados();
 }
@@ -187,7 +240,10 @@ function alternarDestacado(isin){
   if (!estadoAn.destacados) estadoAn.destacados = cmpPorDefecto(estadoAn.universo);
   const I = estadoAn.destacados;
   if (I.includes(isin)) estadoAn.destacados = I.filter(i => i !== isin);
-  else if (I.length < CMP_MAX) I.push(isin);
+  else if (I.length < CMP_MAX){
+    I.push(isin);
+    vistaAn.par[1] = isin;
+  }
   else return false;
   estadoAn.destPropios = true;
   return true;
@@ -234,17 +290,26 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button[data-comparar]");
   if (!b || b.disabled) return;
   e.preventDefault();
-  if (alternarDestacado(b.dataset.comparar)) refrescarDestacados();
+  if (alternarDestacado(b.dataset.comparar)){
+    const cont = b.closest("#t-fondos, #t-cifras");
+    refrescarDestacados();
+    if (cont){
+      const actual = [...cont.querySelectorAll("[data-comparar]")].find(x => x.dataset.comparar === b.dataset.comparar);
+      (actual || cont.querySelector("a.fondo") || el("cmp-busca")).focus({preventScroll:true});
+    }
+  }
 });
 
 /* Desde la ficha: el fondo pasa a los destacados y se abre la comparativa con
    el buscador listo para escoger el otro. Si lo que había eran los destacados
    de serie (lo que tienes en la categoría), se sustituyen por este fondo. */
 function compararDesdeFicha(isin){
+  vistaAn.par[0] = isin;
   if (!estadoAn.destacados || !estadoAn.destPropios) estadoAn.destacados = [];
   if (!estadoAn.destacados.includes(isin) && estadoAn.destacados.length < CMP_MAX) estadoAn.destacados.push(isin);
   estadoAn.destPropios = true;
   cerrarFicha();
+  vistaAn.panel = "comparar";
   pintadas.delete("analisis");                       // que se dibuje con los destacados nuevos
   abrir("analisis");
   setTimeout(() => {
@@ -278,7 +343,7 @@ function pintarCifras(){
     col("Máx. caída 5A", "mdd5", 1), col("Caída actual", "current_drawdown", 1),
     {t:"En cartera", k:"Posición", fmt:v => v ? conf(eur(v, 0)) : "—"},
   ];
-  cont.innerHTML = tabla(cols, u);
+  vistaResultados("t-cifras", cols, u);
 }
 
 
@@ -792,7 +857,7 @@ function pintarTabla(){
     {t:"En cartera", k:"Posición", fmt:v => v ? conf(eur(v, 0)) : "—"},
   ].concat(elegidas);
 
-  el("t-fondos").innerHTML = tabla(cols, u);
+  vistaResultados("t-fondos", cols, u);
 }
 
 function pintarDispersion(){

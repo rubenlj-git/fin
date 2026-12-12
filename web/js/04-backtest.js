@@ -317,6 +317,7 @@ function renderBacktest(){
     : `<h3>${esc(titulo)}</h3>${metricasBt(B[k])}${grafDiv(idg, H(320,450))}<div class="tarjetas" id="${idc}"></div>`;
 
   el("tab-backtest").innerHTML = `
+    <details class="plegable menor" id="ca-sim"><summary>Simular una cartera</summary><div id="sim-wrap"></div></details>
     <div class="toc">
       <a href="#ca-pasado">${hay ? "Cómo lo ha hecho" : "Las carteras modelo"}</a>
       <a href="#ca-modelo">Frente a las carteras modelo</a>
@@ -326,7 +327,7 @@ function renderBacktest(){
     <h2 id="ca-pasado" class="ancla">${hay ? "Cómo lo ha hecho" : "Las carteras modelo"}</h2>
     ${hay ? `<p class="nota">La cartera de hoy, con sus pesos de hoy, llevada hacia atrás. Los activos que no llegan a ${PRIMER_ANIO} se rellenan con la media de otros de su misma categoría (o, si no hay, de su mismo bloque: renta variable o lo demás) y volatilidad parecida; sin eso el histórico se quedaría en lo que lleva el más joven.</p>
     ${metricasBt(B.cartera)}`
-    : `<p class="nota">No has subido ninguna cartera: aquí se ven sólo las carteras modelo. <a href="#cartera">Sube la tuya</a> y saldrá en rojo, con sus caídas, frente a ellas. Mientras, puedes inventarte una en «Simular una cartera», más abajo.</p>`}
+    : `<p class="nota">Compara las carteras modelo, <a href="#cartera">sube la tuya</a> o crea una con el simulador de arriba.</p>`}
     ${selector("sel-ca-vista", ["Rentabilidad", "Caídas"], estadoCa.vista, "Ver")}
     ${selector("sel-ca-per", Object.keys(PERIODOS_CA), estadoCa.periodo, "Periodo")}
     ${hay ? `<label class="chk" style="margin-bottom:10px"><input type="checkbox" id="chk-ca-modelo"${estadoCa.modelo ? " checked" : ""}> Con las carteras modelo</label>` : ""}
@@ -363,8 +364,6 @@ function renderBacktest(){
     ${selector("sel-ca-det", DETALLES_CA, estadoCa.detalle, "Reparto")}
     ${grafDiv("g-ca-det", H(360, 400))}
 
-    <details class="plegable menor" id="ca-sim"><summary>Simular una cartera</summary><div id="sim-wrap"></div></details>
-
     ${VER_PROYECCION ? '<h2 id="ca-futuro" class="ancla">Qué puede pasar</h2><div id="ca-proy"></div>' : ""}`;
 
   alSeleccionar("sel-ca-vista", v => { estadoCa.vista = v; pintarGraficoCartera(); });
@@ -396,6 +395,20 @@ function renderBacktest(){
   ], filas);
 
   el("ca-comp").innerHTML = tablaComposicion();
+  if (E.carteras.length){
+    const comp = el("ca-comp");
+    comp.insertAdjacentHTML("afterbegin", `<select aria-label="Composición de la cartera">
+      ${E.carteras.map((c,i) => `<option value="${i}">${esc(c.nombre)}</option>`).join("")}</select>`);
+    const elegir = () => {
+      const col = Number(comp.querySelector("select").value) + 1;
+      comp.querySelectorAll("tr").forEach(fila => {
+        [...fila.cells].forEach((celda,i) => celda.classList.toggle("otra-cartera", i > 0 && i !== col));
+        fila.classList.toggle("sin-peso", fila.cells[col].textContent.trim() === "—");
+      });
+    };
+    comp.querySelector("select").onchange = elegir;
+    elegir();
+  }
   alSeleccionar("sel-ca-det", v => { estadoCa.detalle = v; pintarDetalleCarteras(); });
   pintarDetalleCarteras();
 
@@ -773,6 +786,7 @@ function renderDestacados(){
   if (!cont) return;
 
   const I = estadoAn.destacados;
+  el("tab-analisis").querySelectorAll(".an-total").forEach(s => s.textContent = I.length);
   const enUni = new Set(universoActual().map(f => f.isin));
   const disponibles = FONDOS.filter(f => SERIES[f.isin] && f.isin !== "EUR" && !I.includes(f.isin))
     .map(f => ({f, clave:normal(nombreDe(f.isin) + " " + f.isin), uni:enUni.has(f.isin)}))
@@ -783,7 +797,7 @@ function renderDestacados(){
     '<div class="cmp-busca">' +
       '<input id="cmp-busca" type="search" autocomplete="off"' + (lleno ? " disabled" : "") +
       ' placeholder="' + (lleno ? 'Máximo ' + CMP_MAX + ' fondos destacados' :
-        'Destacar un fondo de todo el catálogo — escribe parte del nombre o el ISIN') + '"' +
+        'Buscar por nombre o ISIN') + '"' +
       ' aria-label="Buscar en todo el catálogo un fondo para destacarlo">' +
       '<ul id="cmp-lista" role="listbox" hidden></ul>' +
     '</div>' +
@@ -801,7 +815,7 @@ function renderDestacados(){
     '</div>';
 
   const cambia = () => refrescarDestacados();
-  const anade = isin => { I.push(isin); estadoAn.destPropios = true; cambia(); };
+  const anade = isin => { I.push(isin); vistaAn.par[1] = isin; estadoAn.destPropios = true; cambia(); };
 
   const caja = el("cmp-busca"), lista = el("cmp-lista");
   const sugerir = () => {
