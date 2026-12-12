@@ -93,6 +93,7 @@ function renderCartera(){
     </div>
     <p class="nota">Calculada en tu navegador con los valores liquidativos descargados el <b>${fh(D.meta.actualizado)}</b> · último VL del ${fecha(D.meta.ultimo_vl)}. El fichero no sale de aquí: se recuerda en este navegador hasta que lo quites.</p>
     ${panelResumen(R)}
+    ${resumenInteractivo()}
     ${htmlHistoria(MI.historia)}
 
     <h2>Evolución cartera</h2>
@@ -193,14 +194,14 @@ function renderCartera(){
   el("g-treemap").on("plotly_treemapclick", ev => {
     const isin = ((ev.points[0] || {}).customdata || [])[3];
     if (!isin) return true;
-    abrirFicha(isin);
+    abrirFicha(isin, P.map(p => p.isin));
     return false;
   });
 
   const filasPos = P.map(p => Object.assign({}, p, {peso: total ? p["Posición"] / total : null}))
     .sort((a, b) => b["Posición"] - a["Posición"]);
   el("ca-lista").innerHTML = tabla([
-    {t:"Fondo", k:"nombre_fondo", fmt:(v, f) => fondoLink(f.isin, v)},
+    {t:"Fondo", k:"nombre_fondo", fmt:(v, f) => accionesFila(f.isin) + fondoLink(f.isin, v)},
     {t:"Posición", k:"Posición", fmt:v => conf(eur(v, 0))},
     {t:"Peso", k:"peso", fmt:v => pct(v, 1)},
     {t:"Variación", k:"Var", fmt:v => conf(eur(v, 0))},

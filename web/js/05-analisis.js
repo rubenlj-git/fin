@@ -17,7 +17,7 @@ const esRV = c => String(c || "").startsWith("Renta variable");
 /* Igual con "Renta fija": junta corto, medio y largo plazo. */
 const RF_CAT = "Renta fija";
 const esRF = c => /^renta fija/i.test(String(c || ""));
-const enCategoria = (f, u) => u === TODO_CAT ? (f.categoria && f.isin !== "EUR" && !FUERA_DE_TODO.includes(f.categoria))
+const enCategoria = (f, u) => u === TODO_CAT ? (f.categoria && f.isin !== "EUR" && (listaAnalisis>=0 || !FUERA_DE_TODO.includes(f.categoria)))
                             : u === RV_CAT ? esRV(f.categoria)
                             : u === RF_CAT ? esRF(f.categoria)
                             : f.categoria === u;
@@ -40,6 +40,7 @@ function universoActual(){
   const t = "h_tramo_" + sufH();
   return FONDOS.filter(f =>
     enCategoria(f, estadoAn.universo)
+    && enLista(f.isin,listaAnalisis)
     && enAmbito(f, estadoAn.ambito)
     && (estadoAn.riesgo === "Todos" || (filaDe(f.isin) || {})[t] === estadoAn.riesgo));
 }
@@ -78,6 +79,7 @@ function renderAnalisis(){
       <label>Ámbito <select id="sel-ambito">${opciones(MI ? AMBITOS : AMBITOS.filter(a => a !== "En cartera"), estadoAn.ambito)}</select></label>
       <label>Horizonte <select id="sel-horizonte">${opciones(Object.keys(HORIZONTES), estadoAn.horizonte)}</select></label>
       <label>Nivel de riesgo <select id="sel-riesgo">${opciones(["Todos"].concat(D.orden.riesgo), estadoAn.riesgo)}</select></label>
+      ${campoLista("an-lista",listaAnalisis)}
       <button type="button" id="an-aplicar" class="boton">Ver resultados</button>
       </div>
       <button type="button" class="boton an-atajo" data-panel-an="comparar">Comparar <span class="an-total"></span></button>
@@ -94,6 +96,7 @@ function renderAnalisis(){
     <p class="an-ayuda nota">Añade hasta ${CMP_MAX} fondos por nombre o ISIN. El color identifica cada fondo en el gráfico y en las cifras.</p>
     <p class="nota">En gris, los fondos de la categoría y el ámbito elegidos arriba; en color, los destacados, y a trazos la mediana del grupo. Arranca destacando lo que tienes en esa categoría: quita y añade lo que quieras, hasta ${CMP_MAX}. El buscador mira en todo el catálogo, así que puedes destacar fondos de otras categorías; con «Todo el catálogo» sólo se dibujan los destacados.</p>
     <div id="dest-wrap"></div>
+    <div class="inv-acciones">${botonInv("gestionar","Gestionar y guardar")+botonInv("link-cmp","Copiar enlace")+botonInv("sim-cmp","Simular")+botonInv("exportar","CSV","t-cifras")}</div>
     <div class="an-evolucion">
     ${selector("sel-comp", Object.keys(PERIODOS_COMP), estadoAn.comp, "Periodo de comparativa")}
     <label class="chk" style="display:block;margin-bottom:10px"><input type="checkbox" id="chk-graf"${estadoAn.soloGraf ? " checked" : ""}> Dibujar sólo los destacados (sin el resto del universo ni la mediana)</label>
@@ -125,6 +128,10 @@ function renderAnalisis(){
       <label class="chk" title="Diferencia con la mediana de la categoría"><input type="checkbox" id="chk-rel"${estadoAn.relativo ? " checked" : ""}> Frente a la mediana</label>
       <label class="chk"><input type="checkbox" id="chk-dest"${estadoAn.soloDest ? " checked" : ""}> Sólo los destacados</label>
     </div>
+    <div class="inv-acciones">
+      <button type="button" class="inv-btn" data-inv="grupo" id="an-seleccion">Selección · ${marcados.size}</button>
+      ${botonInv("todos","Marcar todos")+botonInv("exportar","CSV","t-fondos")+botonInv("link-cat","Enlace de categoría")}
+    </div>
     <div id="t-fondos"></div>
     </div>
 
@@ -152,9 +159,11 @@ function renderAnalisis(){
       <button type="button" data-panel-an="fondos">Fondos</button>
       <button type="button" data-panel-an="comparar">Comparar <span aria-live="polite" class="an-total"></span></button>
       <button type="button" data-panel-an="estudio">Gráficos</button>
+      <button type="button" data-inv="gestionar" aria-label="Gestionar comparación">•••</button>
     </div>`;
 
   const tab = el("tab-analisis"), filtros = tab.querySelector(".an-filtro-toggle");
+  el("an-lista").onchange=e=>filtrarLista(+e.target.value);
   tab.querySelectorAll(".toc a").forEach(a => a.onclick = () => {
     const destino = el(a.hash.slice(1));
     if (destino.matches("details")) destino.open = true;
@@ -171,8 +180,9 @@ function renderAnalisis(){
   };
   tab.querySelectorAll("[data-panel-an]").forEach(b => b.onclick = () => {
     desplegar(false);
+    recordarPanel();
     activarPanel(b.dataset.panelAn);
-    if (movil()) scrollTo(0,0);
+    if (movil()) scrollTo({top:memoria.posiciones[clavePanel()]||0,behavior:"instant"});
     else el("an-universo").scrollIntoView({block:"start"});
   });
   activarPanel(vistaAn.panel);
@@ -218,13 +228,14 @@ function renderAnalisis(){
     if (e.target.closest(".filtros") || ["chk-rel", "chk-graf"].includes(e.target.id)) guardarFiltros();
   };
   tab.onclick = e => { if (e.target.closest(".sel button")) guardarFiltros(); };
-  refrescarUniverso();
+  refrescarUniverso(true);
 }
 
-function refrescarUniverso(){
-  vistaAn.pagina = 0;
+function refrescarUniverso(conservar=false){
+  pintarMuelle();
+  if (!conservar) vistaAn.pagina = 0;
   el("an-resumen").textContent = [estadoAn.universo, estadoAn.ambito, estadoAn.horizonte,
-    estadoAn.riesgo === "Todos" ? "" : estadoAn.riesgo].filter(Boolean).join(" · ");
+    estadoAn.riesgo === "Todos" ? "" : estadoAn.riesgo, espacio.listas[listaAnalisis]?.nombre].filter(Boolean).join(" · ");
   renderDestacados();
   pintarComparativa(); pintarCifras(); pintarDispersion(); pintarTabla(); pintarCorrelaciones(); pintarRezagados();
 }
@@ -237,7 +248,7 @@ const esDestacado = isin => !!estadoAn.destacados && estadoAn.destacados.include
 
 /* Devuelve false si no cabe uno más. */
 function alternarDestacado(isin){
-  if (!estadoAn.destacados) estadoAn.destacados = cmpPorDefecto(estadoAn.universo);
+  if (!estadoAn.destacados) estadoAn.destacados = [];
   const I = estadoAn.destacados;
   if (I.includes(isin)) estadoAn.destacados = I.filter(i => i !== isin);
   else if (I.length < CMP_MAX){
@@ -260,30 +271,11 @@ function botonComparar(isin, enCifras){
          ` aria-label="${tit}: ${esc(nombreDe(isin))}"${lleno ? " disabled" : ""}>${txt}</button>`;
 }
 
-/* Al repintar una tabla se pierde el orden que se le había dado con la
-   cabecera: se anota y se vuelve a aplicar. */
-function conservarOrden(repinta){
-  const guardar = c => {
-    const th = c && c.querySelector("th.asc, th.desc");
-    return th ? {i:th.dataset.col, desc:th.classList.contains("desc")} : null;
-  };
-  const ids = ["t-fondos", "t-cifras"];
-  const antes = ids.map(id => guardar(el(id)));
-  repinta();
-  ids.forEach((id, k) => {
-    const o = antes[k], c = el(id);
-    const th = o && c && c.querySelector(`th[data-col="${o.i}"]`);
-    if (!th) return;
-    th.click();
-    if (o.desc) th.click();
-  });
-}
-
 function refrescarDestacados(){
+  pintarMuelle();
   if (!el("t-fondos")) return;                      // Análisis aún no se ha dibujado
-  conservarOrden(() => {
-    renderDestacados(); pintarComparativa(); pintarCifras(); pintarTabla(); pintarRezagados();
-  });
+  renderDestacados(); pintarComparativa(); pintarCifras(); pintarTabla(); pintarRezagados();
+  restaurarOrden(el("tab-analisis"));
 }
 
 document.addEventListener("click", e => {
@@ -293,6 +285,7 @@ document.addEventListener("click", e => {
   if (alternarDestacado(b.dataset.comparar)){
     const cont = b.closest("#t-fondos, #t-cifras");
     refrescarDestacados();
+    if (b.closest("#buscar-lista")) pintarBusqueda();
     if (cont){
       const actual = [...cont.querySelectorAll("[data-comparar]")].find(x => x.dataset.comparar === b.dataset.comparar);
       (actual || cont.querySelector("a.fondo") || el("cmp-busca")).focus({preventScroll:true});
@@ -304,6 +297,8 @@ document.addEventListener("click", e => {
    el buscador listo para escoger el otro. Si lo que había eran los destacados
    de serie (lo que tienes en la categoría), se sustituyen por este fondo. */
 function compararDesdeFicha(isin){
+  if(estadoAn.destPropios && !esDestacado(isin) && destacados().length>=CMP_MAX)
+    return avisoInv("Retira un fondo del comparador antes de añadir otro.");
   vistaAn.par[0] = isin;
   if (!estadoAn.destacados || !estadoAn.destPropios) estadoAn.destacados = [];
   if (!estadoAn.destacados.includes(isin) && estadoAn.destacados.length < CMP_MAX) estadoAn.destacados.push(isin);
@@ -326,6 +321,7 @@ function pintarCifras(){
   if (!cont) return;
   const u = (estadoAn.destacados || []).map(filaDe).filter(Boolean);
   if (!u.length){
+    delete resultados["t-cifras"];
     cont.innerHTML = '<div class="vacio">Destaca fondos arriba para ver sus cifras una al lado de otra.</div>';
     return;
   }
@@ -798,10 +794,11 @@ function pintarTabla(){
   // la columna de categoría y cada uno se mide frente a la suya.
   const agrupado = esAgrupado() || (solo && new Set(u.map(f => f.categoria)).size > 1);
 
-  el("h-fondos").textContent = solo
-    ? `Los ${u.length} fondos destacados` + (agrupado ? ", cada uno frente a su categoría" : "")
-    : `Los ${u.length} fondos de la selección` + (agrupado ? ", cada uno frente a su categoría" : "");
+  const cantidad = u.length===1 ? "1 fondo" : `${u.length} fondos`;
+  const grupo = solo ? (u.length===1 ? " destacado" : " destacados") : " de la selección";
+  el("h-fondos").textContent = cantidad + grupo + (agrupado && u.length>1 ? ", cada uno frente a su categoría" : "");
   if (!u.length){
+    delete resultados["t-fondos"];
     el("t-fondos").innerHTML = `<div class="vacio">No hay fondos en esta selección.</div>`;
     return;
   }

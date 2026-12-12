@@ -7,20 +7,43 @@ const BUSCABLES = FONDOS
   .filter(f => f.isin !== "EUR")
   .map(f => ({isin:f.isin, nombre:f.nombre_fondo || f.isin, cat:f.categoria || "",
               pos:f["Posición"] || 0, nom:normal(f.nombre_fondo),
-              clave:normal((f.nombre_fondo || "") + " " + f.isin)}));
+              clave:normal([f.nombre_fondo,f.isin,f.categoria,f.categoria_detalle,f.tipo,f.gestora,f.yahoo].join(" "))}));
+// Una inserción, borrado, sustitución o intercambio adyacente en palabras largas.
+function parecido(a,b){
+  if (a.length<4 || Math.abs(a.length-b.length)>1) return false;
+  let j=0;
+  while (j<a.length && a[j]===b[j]) j++;
+  if (a.length!==b.length) return a.slice(j+(a.length>b.length))===b.slice(j+(b.length>a.length));
+  return a.slice(j+1)===b.slice(j+1) ||
+    (a[j]===b[j+1] && a[j+1]===b[j] && a.slice(j+2)===b.slice(j+2));
+}
+function buscarCoincidencias(q){
+  q=normal(q.trim());
+  const palabras=q.split(/\s+/);
+  const nota=f=>[f.isin,porIsin[f.isin].yahoo,f.nombre].some(x=>x && normal(x)===q)?-10:
+    (f.pos>0?0:3)+(f.nom.startsWith(q)||f.isin.toLowerCase().startsWith(q)?0:1);
+  let hits=BUSCABLES.filter(f=>palabras.every(p=>f.clave.includes(p)));
+  if (!hits.length && q.length>=4 && !/\d/.test(q)){
+    hits=BUSCABLES.filter(f=>palabras.every(p=>f.clave.includes(p)||f.nom.split(/\s+/).some(t=>parecido(p,t))));
+  }
+  return hits.sort((a,b)=>nota(a)-nota(b)||a.nombre.localeCompare(b.nombre,"es"));
+}
 const MAX_BUSCA = 12;
 let busca = {hits:[], sel:-1};
 
 function cerrarBusqueda(){
   const l = el("buscar-lista");
   if (l) l.hidden = true;
+  el("buscar").setAttribute("aria-expanded","false");
+  el("buscar").removeAttribute("aria-activedescendant");
   busca = {hits:[], sel:-1};
 }
 
 function filaBusca(f, j){
   return `<li role="option" id="busca-${j}" data-isin="${esc(f.isin)}" aria-selected="${j === busca.sel}">` +
-         `<b>${esc(f.nombre)}${etiquetaTipo(f.isin)}</b><span>${esc(f.isin)}  ·  ${esc(f.cat)}` +
-         (f.pos > 0 ? `  ·  <em class="mio">en cartera, ${conf(eur(f.pos, 0))}</em>` : "") + `</span></li>`;
+         `<div class="inv-busca">${estrella(f.isin)}${botonComparar(f.isin)}${miniInv("rapida","•••",f.isin,"Vista rápida · "+f.nombre)}</div>`+
+         `<b>${esc(f.nombre)}${etiquetaTipo(f.isin)}</b><span>${esc(f.isin)}  ·  ${esc(f.cat)} ${esc(porIsin[f.isin].yahoo)}` +
+         (f.pos > 0 ? `  ·  <em class="mio">en cartera${oculta?"":", "+eur(f.pos, 0)}</em>` : "") + `</span></li>`;
 }
 
 /* Con la caja vacía enseña tus fondos; al escribir, primero los tuyos, luego
@@ -31,14 +54,16 @@ function pintarBusqueda(){
   let titulo = "", hits, total;
 
   if (!palabras.length){
-    hits = BUSCABLES.filter(f => f.pos > 0).sort((a, b) => b.pos - a.pos);
-    titulo = "Tus fondos";
+    const primeros=idsValidos([...espacio.recientes.slice(0,4),...favoritos().slice(0,5),
+      ...BUSCABLES.filter(f=>f.pos>0).sort((a,b)=>b.pos-a.pos).map(f=>f.isin),...espacio.recientes]);
+    hits=primeros.map(i=>BUSCABLES.find(f=>f.isin===i));
+    if(!hits.length) return cerrarBusqueda();
+    titulo="Recientes · Favoritos · Cartera";
   } else if (q.length < 2){
     cerrarBusqueda(); return;
   } else {
-    const nota = f => (f.pos > 0 ? 0 : 2) + (f.nom.startsWith(q) || f.isin.toLowerCase().startsWith(q) ? 0 : 1);
-    hits = BUSCABLES.filter(f => palabras.every(p => f.clave.includes(p)))
-      .sort((a, b) => nota(a) - nota(b) || a.nombre.localeCompare(b.nombre, "es"));
+    hits=buscarCoincidencias(q);
+    if (hits.length && !palabras.every(p=>hits[0].clave.includes(p))) titulo="Coincidencias aproximadas";
   }
   total = hits.length;
   busca = {hits:hits.slice(0, MAX_BUSCA), sel:busca.sel < 0 ? -1 : Math.min(busca.sel, Math.min(total, MAX_BUSCA) - 1)};
@@ -54,7 +79,7 @@ function pintarBusqueda(){
 }
 
 function abrirDesdeBusqueda(isin){
-  abrirFicha(isin);
+  abrirFicha(isin,busca.hits.map(f=>f.isin));
   el("buscar").value = "";
   cerrarBusqueda();
   el("buscar").blur();
@@ -89,6 +114,7 @@ el("buscar").addEventListener("keydown", e => {
 });
 // mousedown y no click: el click llega después del blur, con la lista ya cerrada.
 el("buscar-lista").addEventListener("mousedown", e => {
+  if (e.target.closest("button")) {e.preventDefault();return;}
   const li = e.target.closest("li[data-isin]");
   if (!li) return;
   e.preventDefault();
@@ -100,7 +126,7 @@ document.addEventListener("click", e => {
 /* "/" lleva al buscador desde cualquier sitio, como en casi todas las webs,
    salvo que ya se esté escribiendo en otra caja. */
 document.addEventListener("keydown", e => {
-  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || el("ficha-velo").open) return;
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
   if (e.target.closest("input, textarea, select, [contenteditable]")) return;
   e.preventDefault();
   el("buscar").focus();

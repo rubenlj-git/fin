@@ -13,7 +13,7 @@ const etiquetaTipo = isin => {
     ? ` <span class="tipo" title="${esc(TITULO_TIPO[t] || t)}">${esc(t)}</span>` : "";
 };
 const fondoLink = (isin, texto) =>
-  `<a class="fondo" href="#ficha-velo" aria-haspopup="dialog" data-isin="${esc(isin)}">${esc(texto == null ? isin : texto)}</a>` + etiquetaTipo(isin);
+  `<a class="fondo" href="#fondo/${encodeURIComponent(isin)}" aria-haspopup="dialog" data-isin="${esc(isin)}">${esc(texto == null ? isin : texto)}</a>` + etiquetaTipo(isin);
 
 function filaFicha(et, valor){
   return `<tr><th style="text-align:left;font-weight:600">${esc(et)}</th>` +
@@ -28,9 +28,10 @@ const PERIODOS_FICHA = {"1 año":1, "3 años":3, "5 años":5, "Todo":"todo"};
 let fichaPer = "Todo";
 let fichaMed = false;               // de entrada, los gráficos sólo enseñan el fondo
 
-function abrirFicha(isin){
+function abrirFicha(isin, lista, desdeRuta=false){
   const f = porIsin[isin];
   if (!f) return;
+  iniciarFicha(isin, lista, desdeRuta);
   fichaMed = false;
   const r = isin !== "EUR" && f.categoria ? filaDe(isin) : null;
   const med = k => r ? medDe(r, k) : null;
@@ -45,7 +46,7 @@ function abrirFicha(isin){
     ? num(r.nota, 0) + (r.fiable ? "" : "*") + (r.rep && r.rep !== r ? " ᶜ" : "") : "—";
   const tarjetas =
     tarjeta("Nota en su categoría", notaTxt, r && vale(r.nota) ? "acc" : "neu") +
-    tarjeta("Valor liquidativo" + (f.fin_hist ? " · " + fecha(f.fin_hist) : ""), num(f.ultimo_vl, 4), "neu") +
+    tarjeta("Valor liquidativo" + (f.fecha_vl ? " · " + fecha(f.fecha_vl) : ""), num(f.ultimo_vl, 4), "neu") +
     tarjeta("Desde máximos", pct(f.current_drawdown), tonoDe(f.current_drawdown)) +
     (enCartera ? tarjeta("En cartera", eur(f["Posición"], 0) + "  ·  " + (f.Var >= 0 ? "+" : "") + pctp(f["% Var"]), tonoDe(f.Var), true)
                : tarjeta("Historia", f.inicio_hist ? "desde " + fecha(f.inicio_hist) : "—", "neu"));
@@ -167,7 +168,7 @@ function abrirFicha(isin){
       '<p class="nota">Año natural, con todo el histórico disponible (desde ' + PRIMER_ANIO + ' como mucho). El año en curso, hasta el último valor liquidativo.' +
       (anios.some(a => a.parcial) ? " Con asterisco, año incompleto." : "") + '</p>' : "") +
     '<h3>Por qué tiene esa nota</h3>' + notaHtml +
-    plazos + tuyo + corr +
+    plazos + tuyo + corr + (hayCategoria ? '<div id="alternativas"></div>' : "") +
     '<h3>La peor caída de su historia</h3>' + dd;
 
   const dialogo = el("ficha-velo");
@@ -189,6 +190,7 @@ function abrirFicha(isin){
   });
   pintarGraficoFicha(isin);
   pintarAnual();
+  if (hayCategoria) pintarAlternativas(isin);
 }
 
 /* La mediana, año a año, de los demás fondos de su categoría. Los años
@@ -234,15 +236,17 @@ function pintarGraficoFicha(isin){
   pintar("g-ficha", datos, L);
 }
 
-function cerrarFicha(){
+function cerrarFicha(desdeRuta=false){
+  if (!el("ficha-velo").open) return;
   el("ficha-velo").close();
+  if (desdeRuta !== true) salirRutaFicha();
   document.body.style.overflow = "";
   cerrarBusqueda();
 }
 
-el("ficha-cerrar").addEventListener("click", cerrarFicha);
-el("ficha-velo").addEventListener("click", e => { if (e.target.id === "ficha-velo") cerrarFicha(); });
-el("ficha-velo").addEventListener("cancel", e => { e.preventDefault(); cerrarFicha(); });
+el("ficha-cerrar").addEventListener("click", cerrarDesdeControl);
+el("ficha-velo").addEventListener("click", e => { if (e.target.id === "ficha-velo") cerrarDesdeControl(); });
+el("ficha-velo").addEventListener("cancel", e => { e.preventDefault(); cerrarDesdeControl(); });
 el("ficha-velo").addEventListener("keydown", e => {
   if (e.key !== "Tab") return;
   const controles = [...e.currentTarget.querySelectorAll("button, a[href], input, select, [tabindex]")]
@@ -256,8 +260,8 @@ el("ficha-velo").addEventListener("keydown", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarBusqueda(); });
 document.addEventListener("click", e => {
   const a = e.target.closest("a.fondo");
-  if (!a) return;
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  abrirFicha(a.dataset.isin);
+  abrirFicha(a.dataset.isin, secuenciaEnlace(a));
 });
 

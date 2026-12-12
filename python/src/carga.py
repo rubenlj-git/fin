@@ -93,7 +93,8 @@ def cargar(base: str | Path = ".") -> dict:
             {"isin": [LIQUIDEZ], "nombre_fondo": ["Liquidez"], "categoria": ["Monetarios"]})], ignore_index=True)
 
     catalogo["tipo"] = tipo_de_producto(catalogo)
-    cols = [c for c in ("nombre_fondo", "isin", "categoria", "categoria_detalle", "tipo") if c in catalogo.columns]
+    cols = [c for c in ("nombre_fondo", "isin", "categoria", "categoria_detalle", "tipo",
+                        "yahoo", "gestora", "gastos_corrientes") if c in catalogo.columns]
     nombre_fondo = catalogo[cols].copy()
     if "categoria_detalle" not in nombre_fondo:
         nombre_fondo["categoria_detalle"] = nombre_fondo["categoria"]

@@ -13,8 +13,7 @@ const AVISOS = {
 
 /* Una lista corta de lo que conviene mirar: avisos con su motivo y su cifra.
    Cada tipo lleva icono y texto, no sólo color. */
-function pintarAvisos(){
-  const cont = el("ult-avisos");
+function pintarAvisos(cont=el("ult-avisos")){
   if (!cont) return;
   if (!MI){
     cont.innerHTML = '<div class="vacio">Los avisos miran tus posiciones: <a href="#cartera">sube tu cartera</a> para verlos.</div>';
@@ -102,7 +101,7 @@ function pintarNoticiero(){
   const por = PERIODOS_NOTICIERO[noticieroPer];
   const esMio = f => (f["Posición"] || 0) > 0;
   const porCat = {};
-  FONDOS.filter(f => f.isin !== "EUR" && f.categoria && (esMio(f) || f.en_index)).forEach(f => {
+  FONDOS.filter(f => f.isin !== "EUR" && f.categoria && (listaNoticias>=0 ? enLista(f.isin,listaNoticias) : esMio(f) || f.en_index)).forEach(f => {
     const r = rentabilidadPeriodo(f, por);
     if (r != null) (porCat[f.categoria] ||= []).push({isin:f.isin, nombre:f.nombre_fondo || f.isin, r, dd:f.current_drawdown, mio:esMio(f)});
   });
@@ -142,7 +141,7 @@ function pintarNoticiero(){
 
 /* Sin cartera, Novedades enseña el último VL de todo el catálogo. */
 function renderNovedadesCatalogo(){
-  const filas = FONDOS.filter(f => f.isin !== LIQUIDEZ && f.fecha_vl && vale(f.vl_previo)).map(f => {
+  const filas = FONDOS.filter(f => enLista(f.isin,listaNoticias) && f.isin !== LIQUIDEZ && f.fecha_vl && vale(f.vl_previo)).map(f => {
     const vl = ultimoVL(f.isin);
     return {isin:f.isin, nombre_fondo:f.nombre_fondo, categoria:f.categoria, fecha:f.fecha_vl, fecha_previa:f.fecha_previa,
             dias_sin_actualizar:diasEntre(f.fecha_vl, ULTIMA), vl, vl_previo:f.vl_previo, var:f.vl_previo ? vl / f.vl_previo - 1 : null};
@@ -150,16 +149,18 @@ function renderNovedadesCatalogo(){
   const masReciente = filas.length ? filas[0].fecha : null;          // ya van de la más reciente a la más antigua
   const alDia = filas.filter(r => r.fecha === masReciente).length;
   const suben = filas.filter(r => r.var > 0).length, bajan = filas.filter(r => r.var < 0).length;
-  const med = (() => { const v = filas.map(r => r.var).filter(vale).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; })();
+  const valores = filas.map(r=>r.var).filter(vale).sort((a,b)=>a-b);
+  const mitad = Math.floor(valores.length/2);
+  const med = !valores.length ? null : valores.length%2 ? valores[mitad] : (valores[mitad-1]+valores[mitad])/2;
 
   el("tab-novedades").innerHTML =
     '<h2>Últimos valores liquidativos</h2>' +
-    '<p class="nota">Todo el catálogo. La variación es contra el <b>valor anterior disponible</b> de cada activo, que no siempre es el día anterior: no publican todos a la vez. <a href="#cartera">Sube tu cartera</a> para ver sólo lo tuyo, en euros.</p>' +
+    sinInv("Variación frente al último valor anterior disponible de cada activo. Las fechas pueden diferir. Los avisos se refieren a tu cartera.") +
     '<div class="panel"><div class="tarjetas p4">' +
-      tarjeta("Mediana del día", pct(med, 2), tonoDe(med)) +
+      tarjeta("Mediana de variaciones", pct(med, 2), tonoDe(med)) +
       tarjeta("Suben / bajan", suben + " / " + bajan, "neu") +
       tarjeta("Al día", alDia + " de " + filas.length, alDia === filas.length ? "acc" : "neu") +
-      tarjeta("Último VL", fecha(masReciente), "neu") +
+      tarjeta("Último VL", masReciente?fecha(masReciente):"—", "neu") +
     '</div></div>' +
     '<div id="ult-tabla"></div>' +
     '<h2>Qué mirar</h2><div id="ult-avisos"></div>' +
@@ -169,7 +170,7 @@ function renderNovedadesCatalogo(){
     '<div id="ult-noticiero"></div></div></details>';
 
   el("ult-tabla").innerHTML = tabla([
-    {t:"Activo", k:"nombre_fondo", fmt:(v,r)=>fondoLink(r.isin, v)},
+    {t:"Activo", k:"nombre_fondo", fmt:(v,r)=>accionesFila(r.isin)+fondoLink(r.isin, v)},
     {t:"Fecha", k:"fecha", fmt:(v,r)=> r.dias_sin_actualizar > 3 ? '<span style="color:var(--neg)">' + fecha(v) + '</span>' : fecha(v)},
     {t:"VL", k:"vl", fmt:v=>num(v,4)},
     {t:"VL anterior", k:"vl_previo", fmt:(v,r)=>num(v,4) + ' <span style="color:var(--tinta-3)">(' + fecha(r.fecha_previa) + ')</span>'},
@@ -183,7 +184,17 @@ function renderNovedadesCatalogo(){
 }
 
 function renderNovedades(){
-  if (!MI) return renderNovedadesCatalogo();
+  if (!MI || listaNoticias>=0) renderNovedadesCatalogo();
+  else renderNovedadesCartera();
+  el("tab-novedades").insertAdjacentHTML("afterbegin",campoLista("nov-lista",listaNoticias));
+  el("nov-lista").options[0].textContent=MI?"Mi cartera":"Todo el catálogo";
+  el("nov-lista").onchange=e=>{listaNoticias=+e.target.value; renderNovedades();};
+  if (listaNoticias>=0){
+    const nota=el("sel-noticiero").previousElementSibling;
+    if(nota) nota.textContent="Activos de la lista con histórico suficiente.";
+  }
+}
+function renderNovedadesCartera(){
   const U = D.ultimos, R = U.resumen;
   const pctVar = R.posicion ? R.var_eur / (R.posicion - R.var_eur) : null;
 
@@ -206,7 +217,7 @@ function renderNovedades(){
     '<div id="ult-noticiero"></div></div></details>';
 
   el("ult-tabla").innerHTML = tabla([
-    {t:"Fondo", k:"nombre_fondo", fmt:(v,r)=>fondoLink(r.isin, v)},
+    {t:"Fondo", k:"nombre_fondo", fmt:(v,r)=>accionesFila(r.isin)+fondoLink(r.isin, v)},
     {t:"Fecha", k:"fecha", fmt:(v,r)=> r.dias_sin_actualizar > 3
         ? '<span style="color:var(--neg)">' + fecha(v) + '</span>' : fecha(v)},
     {t:"VL", k:"vl", fmt:v=>num(v,4)},

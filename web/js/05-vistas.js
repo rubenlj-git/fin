@@ -1,5 +1,5 @@
 // Vistas de análisis. El catálogo y la comparativa comparten columnas y formatos
-// con la tabla original. Las preferencias nunca contienen ISIN ni saldos.
+// con la tabla original. Esta clave conserva filtros y columnas sin ISIN ni saldos.
 const claveVista = "finanzas-analisis-v1";
 const vistaAn = {panel:"fondos", pagina:0, columnas:{}, orden:{}, tabla:{}, par:[], porPares:true};
 const filtrosAn = () => ({
@@ -32,6 +32,7 @@ function guardarFiltros(){
 
 function activarPanel(panel){
   vistaAn.panel = panel;
+  document.body.dataset.panel = panel;
   const tab = el("tab-analisis");
   tab.dataset.panel = panel;
   tab.querySelectorAll("[data-panel-an]").forEach(b =>
@@ -129,11 +130,18 @@ function vistaResultados(id, cols, filas){
       return (orden.desc ? -1 : 1) * (typeof x === "number" ? x-y : String(x).localeCompare(y,"es"));
     });
   }
+  resultados[id]={ids:filas.map(f=>f.isin),cols:visibles};
+  const extra = i => accionesFila(i) + (universo && disponiblesInv.has(i)
+    ? `<input class="inv-marcar" type="checkbox" aria-label="Seleccionar ${esc(nombreDe(i))}" data-marcar="${esc(i)}" ${marcados.has(i)?"checked":""}>`:"");
+  const accion = {...cols[0],fmt:(v,r)=>extra(v)+cols[0].fmt(v,r)};
+  const titulo = campos[0];
+  if (tarjetas) cols[1]={...titulo,fmt:(v,r)=>titulo.fmt(v,r)+`<div class="inv-herramientas">${extra(r.isin)}</div>`};
   cont.innerHTML = controles + (par ? compararPar(filas, visibles) : tarjetas
     ? filas.slice(desde,hasta).map(tarjeta).join("") + pie
-    : tabla([cols[0], ...campos], filas));
+    : tabla([accion, ...campos], filas));
 
   const repintar = universo ? pintarTabla : pintarCifras;
+  if (!tarjetas && !par) restaurarOrden(cont);
   cont.onchange = e => {
     if (e.target.matches("[data-par]")){
       const j = e.target.dataset.par;

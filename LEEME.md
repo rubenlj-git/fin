@@ -2,6 +2,8 @@
 
 [Guía de la vista móvil, comparación por parejas, catálogo y pruebas](MOVIL.md)
 
+[Guía A–D de navegación, listas, comparaciones y simulación](GUIA-FUNCIONES.md)
+
 Genera **un solo fichero HTML** con un catálogo de activos y sus precios:
 análisis de cada uno frente a su categoría, últimos valores liquidativos,
 carteras modelo y un simulador. Se abre sin internet, también en el móvil, y

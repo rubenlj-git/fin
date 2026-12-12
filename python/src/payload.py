@@ -303,7 +303,7 @@ def construir(d: dict) -> dict:
 
     cols_fondo = [
         "isin", "nombre_fondo", "nombre_fondo_isin", "categoria", "categoria_detalle",
-        "tipo", "categoria_riesgo",
+        "tipo", "categoria_riesgo", "yahoo", "gestora", "gastos_corrientes",
         "inicio_hist", "fin_hist", "fecha_vl", "fecha_previa", "vl_previo", "n_obs", "cagr", "vol_anual", "sharpe",
         "current_drawdown", "max_drawdown", "z_score3meses", "ultimo_vl",
         "consenso", "days_to_recover",

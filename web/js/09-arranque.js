@@ -95,6 +95,8 @@ const pintadas = new Set();
 let primeraVez = true;
 
 function abrir(id, moverHash){
+  if (!primeraVez && activa()!==id) recordarPanel();
+  const nuevo=!pintadas.has(id);
   TABS.forEach(([t]) => el("tab-"+t).hidden = (t !== id));
   [...el("tabs").children].forEach(b => {
     const activa = b.dataset.t === id;
@@ -116,9 +118,10 @@ function abrir(id, moverHash){
   // salirse del informe. La primera pintada no cuenta: no hay a dónde volver.
   if (moverHash !== false && location.hash.slice(1) !== id){
     if (primeraVez) history.replaceState(null, "", "#" + id);
-    else history.pushState(null, "", "#" + id);
+    else history.pushState({investia:true}, "", "#" + id);
   }
-  if (moverHash !== false) scrollTo({top:0});
+  recuperarPanel(id,nuevo);
+  if(nuevo) restaurarOrden(el("tab-"+id));
   primeraVez = false;
   marcarBordes();
 }
@@ -184,15 +187,13 @@ el("tabs").addEventListener("keydown", e => {
 });
 el("tabs").addEventListener("scroll", marcarBordes, {passive:true});
 addEventListener("resize", marcarBordes);
-addEventListener("hashchange", () => {
-  const id = location.hash.slice(1);
-  if (TABS.some(([t]) => t === id) && el("tab-" + id).hidden) abrir(id, false);
-});
+addEventListener("hashchange", () => leerRuta());
 
 pintarBotonTema();
 recuperarCartera();
 if (MI) estadoAn.ambito = "En cartera";
 recuperarFiltros();
+leerVistaInv();
 pintarBotonCartera();
 
 // La barra de filtros de An\u00E1lisis se pega justo debajo de la cabecera.
@@ -201,7 +202,5 @@ const medirCabecera = () => document.documentElement.style.setProperty(
 medirCabecera();
 addEventListener("resize", medirCabecera);
 
-const alArrancar = location.hash.slice(1);
-// Sin pestaña en la dirección, se abre «Mi cartera»: la tuya o, si no hay, la pantalla para subirla.
-abrir(TABS.some(([t]) => t === alArrancar) ? alArrancar : "cartera");
+leerRuta(true);
 })();

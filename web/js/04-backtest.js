@@ -147,14 +147,22 @@ function tarjetasCaidas(tops){
    Sólo se usa el periodo en que TODOS los fondos tienen datos —desde el del
    fondo más joven—: no se rellena nada con la media de la categoría. Se compara
    con tu cartera en ese mismo periodo. Se guarda en el navegador. */
-const CLAVE_SIM = "finanzas-sim", MAX_SIM = 12;
+const CLAVE_SIM = "finanzas-sim", MAX_SIM = Math.max(12,FONDOS.length);
 let simCartera = [];                       // [{isin, w}], w en %
-let simVista = "Rentabilidad", simAbierto = false;
+let simVista = "Rentabilidad", simBase = [];
+const posicionesSim = g => Array.isArray(g) ? g.filter(x => x && Object.hasOwn(SERIES,x.isin) &&
+  Number.isFinite(x.w) && x.w>=0).slice(0,MAX_SIM) : [];
 try {
   const g = JSON.parse(localStorage.getItem(CLAVE_SIM) || "[]");
-  if (Array.isArray(g)) simCartera = g.filter(x => x && SERIES[x.isin] && isFinite(x.w)).slice(0, MAX_SIM);
+  simCartera=posicionesSim(g);
+  simBase=posicionesSim(JSON.parse(localStorage.getItem(CLAVE_SIM+"-original") || "[]"));
 } catch(e){}
-const guardarSim = () => { try { localStorage.setItem(CLAVE_SIM, JSON.stringify(simCartera)); } catch(e){} };
+function guardarSim(){
+  try {
+    localStorage.setItem(CLAVE_SIM,JSON.stringify(simCartera));
+    localStorage.setItem(CLAVE_SIM+"-original",JSON.stringify(simBase));
+  } catch(e){avisoInv("No se pudo guardar la simulación en este navegador.");}
+}
 const primerDato = isin => SERIES[isin].findIndex(v => v != null && v > 0);
 
 /* La evolución de la cartera simulada, base 100, desde que todos tienen datos. */
@@ -201,7 +209,7 @@ function iniciarSimulador(){
   wrap.dataset.listo = "1";
   const estiloW = "font:inherit;width:78px;padding:5px 7px;border:1px solid var(--linea);border-radius:6px;background:var(--papel);color:var(--tinta)";
   wrap.innerHTML =
-    `<p class="nota">Elige activos del catálogo y ponles un peso. Pesos constantes, desde que todos tienen datos${D.backtest.cartera ? ", comparado con tu cartera en ese mismo periodo" : ""}. Se guarda en este navegador.</p>
+    `<p class="nota">Elige activos y ajusta sus pesos. Se mantienen constantes desde que todos tienen datos. La simulación y su referencia se guardan en este navegador. Al añadir un activo se igualan los pesos y al quitarlo se conserva la proporción entre los demás.</p>
      <div class="cmp-busca"><input id="sim-busca" type="search" autocomplete="off" placeholder="Añadir un fondo — escribe parte del nombre o el ISIN" aria-label="Buscar un fondo para la simulación"><ul id="sim-lista" role="listbox" hidden></ul></div>
      <div id="sim-filas"></div>
      <div id="sim-barra" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0">
@@ -219,8 +227,8 @@ function iniciarSimulador(){
     filas.innerHTML = simCartera.map((x, i) => {
       const f = porIsin[x.isin] || {}, k = primerDato(x.isin);
       return `<div style="display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:center;margin:6px 0">
-        <span>${fondoLink(x.isin, nombreDe(x.isin))}<small style="display:block;color:var(--tinta-3)">${esc(f.categoria || "")} · datos desde ${fecha(FECHAS[k])}</small></span>
-        <label style="display:inline-flex;gap:4px;align-items:center"><input class="sim-w" data-i="${i}" type="number" min="0" max="100" step="1" inputmode="decimal" value="${+x.w.toFixed(2)}" style="${estiloW}"> %</label>
+        <span>${fondoLink(x.isin, nombreDe(x.isin))}<small style="display:block;color:var(--tinta-3)">${esc(f.categoria || "")} · datos desde ${fecha(FECHAS[k])}</small>${botonInv("sustituir","Sustituir",i)}</span>
+        <label style="display:inline-flex;gap:4px;align-items:center"><input class="sim-w" aria-label="Peso en porcentaje de ${esc(nombreDe(x.isin))}" data-i="${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${+x.w.toFixed(2)}" style="${estiloW}"> %</label>
         <button type="button" class="chip" data-quita="${i}" style="cursor:pointer;font-family:inherit" aria-label="Quitar ${esc(nombreDe(x.isin))}">×</button></div>`;
     }).join("");
   };
@@ -228,21 +236,22 @@ function iniciarSimulador(){
   const pintarRes = () => {
     el("sim-suma").textContent = simCartera.length ? `Suma ${num(suma(), 1)} %` + (Math.abs(suma() - 100) > 0.05 ? " · se calcula sobre el total puesto" : "") : "";
     const res = el("sim-res"), sim = calcularSim(simCartera);
+    purgarGraf("g-sim");
     if (!simCartera.length){ res.innerHTML = ""; return; }
     if (!sim){ res.innerHTML = '<div class="vacio">Pon un peso mayor que cero a algún fondo.</div>'; return; }
     if (sim.corto){ res.innerHTML = '<div class="vacio">Alguno de los fondos tiene menos de dos meses de historia: no hay periodo común que simular.</div>'; return; }
 
-    // Tu cartera, en el mismo periodo y rebasada a 100.
-    const N = D.backtest.cartera ? D.backtest.cartera.nav : {f:[], v:[]}, j0 = N.f.findIndex(d => d >= sim.f[0]);
-    const mia = j0 < 0 ? null : {f: N.f.slice(j0), v: N.v.slice(j0).map(x => x / N.v[j0] * 100)};
+    const N = simBase.length ? calcularSim(simBase) : D.backtest.cartera?.nav;
+    const mia = N?.f?.length ? alinearSimulacion(sim,N) : null;
+    if (sim.f.length<=60){ res.innerHTML=sinInv("El período común con la referencia es demasiado corto.");return; }
     const M = [["Cartera simulada", metricasSerie(sim.f, sim.v), true]];
-    if (mia && mia.f.length > 30) M.push(["Tu cartera", metricasSerie(mia.f, mia.v), false]);
+    if (mia) M.push([simBase.length?"Original":"Tu cartera", metricasSerie(mia.f, mia.v), false]);
     const cols = [
       {t:"", k:"n", fmt:(v, f) => f.sim ? "<b>" + esc(v) + "</b>" : esc(v)},
       {t:"Total", k:"total", fmt:v => pct(v, 1)}, {t:"Anual", k:"cagr", fmt:v => pct(v, 2)},
       {t:"Volatilidad", k:"vol", fmt:v => pct(v, 2)}, {t:"Máx. caída", k:"mdd", fmt:v => pct(v, 2)},
       {t:"Rent. ÷ vol.", k:"sharpe", fmt:v => num(v, 2)}];
-    res.innerHTML =
+    res.innerHTML = (simBase.length && !mia ? sinInv("El original no tiene histórico común suficiente. Solo se muestra la simulación actual.") : "") +
       `<p class="nota">Periodo común: del ${fecha(sim.f[0])} al ${fecha(sim.f[sim.f.length - 1])} (${num(M[0][1].anios, 1)} años).</p>` +
       tabla(cols, M.map(([n, m, s]) => Object.assign({n, sim: s}, m))) +
       selector("sel-sim-vista", ["Rentabilidad", "Caídas"], simVista, "Ver") + grafDiv("g-sim", H(300, 420));
@@ -253,7 +262,7 @@ function iniciarSimulador(){
     const traza = (nombre, f, v, dd, color, dash) => ({x:f, y: caidas ? dd : v, name:nombre, type:"scatter", mode:"lines",
       line:{color, width: dash ? 1.6 : 2.2, dash}, hovertemplate: caidas ? "%{y:.1%}<extra>" + nombre + "</extra>" : "%{y:.1f}<extra>" + nombre + "</extra>"});
     const datos = [traza("Cartera simulada", sim.f, sim.v, M[0][1].dd, "#0f766e")];
-    if (M[1]) datos.push(traza("Tu cartera", mia.f, mia.v, M[1][1].dd, "#8a9898", "dot"));
+    if (M[1]) datos.push(traza(M[1][0], mia.f, mia.v, M[1][1].dd, "#8a9898", "dot"));
     pintar("g-sim", datos, L);
     alSeleccionar("sel-sim-vista", v => { simVista = v; pintarRes(); });
   };
@@ -296,14 +305,17 @@ function iniciarSimulador(){
   });
   filas.addEventListener("click", e => {
     const b = e.target.closest("button[data-quita]"); if (!b) return;
-    simCartera.splice(+b.dataset.quita, 1); pintarFilas(); recalcularTodo();
+    simCartera.splice(+b.dataset.quita, 1);
+    const restante=suma();
+    if (restante>0) simCartera.forEach(x=>x.w=100*x.w/restante);
+    pintarFilas(); recalcularTodo();
   });
   el("sim-igualar").addEventListener("click", () => { repartirIgual(); pintarFilas(); recalcularTodo(); });
   el("sim-norm").addEventListener("click", () => {
     const t = suma(); if (t > 0) simCartera.forEach(x => x.w = x.w / t * 100);
     pintarFilas(); recalcularTodo();
   });
-  el("sim-vaciar").addEventListener("click", () => { simCartera = []; pintarFilas(); recalcularTodo(); });
+  el("sim-vaciar").addEventListener("click", () => { simCartera = []; simBase=[]; pintarFilas(); recalcularTodo(); });
 
   pintarFilas(); pintarRes();
 }
@@ -317,7 +329,8 @@ function renderBacktest(){
     : `<h3>${esc(titulo)}</h3>${metricasBt(B[k])}${grafDiv(idg, H(320,450))}<div class="tarjetas" id="${idc}"></div>`;
 
   el("tab-backtest").innerHTML = `
-    <details class="plegable menor" id="ca-sim"><summary>Simular una cartera</summary><div id="sim-wrap"></div></details>
+    <details class="plegable menor" id="ca-sim"><summary>Simular una cartera</summary>
+    <div class="inv-acciones">${botonesSim()}</div><div id="sim-wrap"></div></details>
     <div class="toc">
       <a href="#ca-pasado">${hay ? "Cómo lo ha hecho" : "Las carteras modelo"}</a>
       <a href="#ca-modelo">Frente a las carteras modelo</a>

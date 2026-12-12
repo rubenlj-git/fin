@@ -12,11 +12,11 @@ En pantallas de menos de 700 píxeles, la barra inferior cambia entre tres vista
 
 «Filtros» despliega universo, ámbito, horizonte y nivel de riesgo. Los cambios se aplican al elegirlos. «Ver resultados» cierra el panel. «Columnas» permite elegir al menos una métrica y restablecer las iniciales. La selección de columnas es independiente para cada grupo y formato. En escritorio se mantienen las tablas y el acceso a Comparar junto a los filtros.
 
-El navegador guarda los filtros principales, períodos y columnas en `finanzas-analisis-v1` si admite almacenamiento local. Esta preferencia no contiene importes ni ISIN. La página actual, el orden, la pareja elegida y los destacados manuales sólo duran durante la sesión de la página. Los datos de la cartera y del simulador se gestionan por separado.
+El navegador guarda filtros, períodos y columnas en `finanzas-analisis-v1`. La página, el orden, la pareja y los destacados manuales se guardan por separado. El menú «☰» permite restablecer la vista. Consulta la [guía de funciones A–D](GUIA-FUNCIONES.md) para ver qué se conserva y cómo borrarlo.
 
 ## Backtest y accesibilidad
 
-«Simular una cartera» es el primer desplegable de Backtest. En el móvil los resultados de los modelos se leen en bloques y la composición se consulta eligiendo una cartera. Los cambios son de presentación. Las fórmulas y los pesos de las carteras modelo siguen iguales.
+«Simular una cartera» es el primer desplegable de Backtest y también se abre desde «☰». Se puede duplicar un modelo, cargar la cartera actual o importar una comparativa. En el móvil los resultados de los modelos se leen en bloques y la composición se consulta eligiendo una cartera. Los cambios de pesos se aplican a la simulación.
 
 Los enlaces de fondos admiten teclado. La ficha se abre como diálogo modal con foco inicial en Cerrar. Tab y Mayús+Tab recorren sus controles, Escape la cierra y devuelve el foco. Se ha aumentado el contraste del texto secundario en ambos temas.
 

@@ -234,7 +234,12 @@ function tarjeta(et, vl, tono, privado){
 }
 const tonoDe = v => (v==null||!isFinite(v)) ? "neu" : (v>=0 ? "pos" : "neg");
 
-function grafDiv(id, alto){ return `<div class="graf" id="${id}" style="height:${alto}px"></div>`; }
+function grafDiv(id, alto){
+  return `<div class="inv-graf"><div class="graf" id="${id}" style="height:${alto}px"></div>
+    <button type="button" class="inv-ampliar" data-inv="ampliar" data-valor="${id}" title="Ampliar gráfico" aria-label="Ampliar gráfico">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg>
+    </button></div>`;
+}
 
 /* Cada celda guarda su valor CRUDO en data-v: el texto ya está formateado
    ("−15,65 %", "1.234 €") y ordenarlo como texto daría cualquier cosa. */

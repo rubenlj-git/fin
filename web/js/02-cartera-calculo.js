@@ -765,6 +765,7 @@ function descargarCSV(texto, nombre){
   a.href = URL.createObjectURL(new Blob(["\uFEFF" + texto.replace(/^\uFEFF/, "")], {type:"text/csv;charset=utf-8"}));
   a.download = nombre;
   document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 /* La plantilla de operaciones: las del ejemplo. */
 function descargarPlantillaOps(){
